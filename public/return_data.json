@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-23T10:13:39.192172Z",
-  "total_returns": 59,
-  "undeliverable_count": 32,
+  "generated_at": "2026-11-30T10:57:55.687202Z",
+  "total_returns": 62,
+  "undeliverable_count": 35,
   "returns_by_month": [
     {
       "month": "2026-05",
@@ -29,10 +29,49 @@
     },
     {
       "month": "2026-11",
-      "count": 15
+      "count": 18
     }
   ],
   "returns_list": [
+    {
+      "order_number": "SHOP-1336307",
+      "email": "edaoud9@gmail.com",
+      "customer_name": "Emad Daoud",
+      "return_date": "2026-11-24",
+      "ship_date": "2026-10-26",
+      "device_type": "Mobile 200",
+      "serial": "284524",
+      "conversation_id": null,
+      "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
+      "reason_category": null,
+      "is_undeliverable": true
+    },
+    {
+      "order_number": "SHOP-1336596",
+      "email": "skochiyeva@gmail.com",
+      "customer_name": "Sevda Kochiyeva",
+      "return_date": "2026-11-24",
+      "ship_date": "2026-11-11",
+      "device_type": "Mobile 200",
+      "serial": "282456",
+      "conversation_id": null,
+      "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
+      "reason_category": null,
+      "is_undeliverable": true
+    },
+    {
+      "order_number": "SHOP-1337184",
+      "email": "thomas@tlbrooks.com",
+      "customer_name": "Thomas Brooks",
+      "return_date": "2026-11-24",
+      "ship_date": "2026-11-16",
+      "device_type": "Mobile 200",
+      "serial": "282476",
+      "conversation_id": null,
+      "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
+      "reason_category": null,
+      "is_undeliverable": true
+    },
     {
       "order_number": "SHOP-1336598",
       "email": "willyramos11@icloud.com",
@@ -203,19 +242,6 @@
       "is_undeliverable": true
     },
     {
-      "order_number": "SHOP-1335308",
-      "email": "ajw8522@gmail.com",
-      "customer_name": "Autumn Barassamian",
-      "return_date": "2026-11-04",
-      "ship_date": "2026-09-28",
-      "device_type": "Mobile 200",
-      "serial": "284166",
-      "conversation_id": "215476372694786",
-      "reason_summary": "Autumn Fischer returned the GPS tracker because the audio quality was extremely poor, with nothing being audible. She stated: 'I need to return the items because the audio was so bad that nothing could be heard.'",
-      "reason_category": "audio_quality",
-      "is_undeliverable": false
-    },
-    {
       "order_number": "SHOP-1335831",
       "email": "joshuadrassi@gmail.com",
       "customer_name": "joshua rassi",
@@ -226,6 +252,19 @@
       "conversation_id": "215476574964999",
       "reason_summary": "Joshua Rassi returned the GPS tracker because he didn't know it required a subscription. He stated \"i just want to return it because i didnt know it needed a subscription\" and has been waiting over a week for a response to his return request.",
       "reason_category": "subscription_cost_surprise",
+      "is_undeliverable": false
+    },
+    {
+      "order_number": "SHOP-1335308",
+      "email": "ajw8522@gmail.com",
+      "customer_name": "Autumn Barassamian",
+      "return_date": "2026-11-04",
+      "ship_date": "2026-09-28",
+      "device_type": "Mobile 200",
+      "serial": "284166",
+      "conversation_id": "215476372694786",
+      "reason_summary": "Autumn Fischer returned the GPS tracker because the audio quality was extremely poor, with nothing being audible. She stated: 'I need to return the items because the audio was so bad that nothing could be heard.'",
+      "reason_category": "audio_quality",
       "is_undeliverable": false
     },
     {
@@ -242,19 +281,6 @@
       "is_undeliverable": true
     },
     {
-      "order_number": "SHOP-1335653",
-      "email": "colbeyfleishman@gmail.com",
-      "customer_name": "Colbey Fleishman",
-      "return_date": "2026-10-29",
-      "ship_date": "2026-10-06",
-      "device_type": "Mobile 200",
-      "serial": "284220",
-      "conversation_id": null,
-      "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
-      "reason_category": null,
-      "is_undeliverable": true
-    },
-    {
       "order_number": "SHOP-1336191",
       "email": "tanbirsidhu@icloud.com",
       "customer_name": "Tanbir Sidhu",
@@ -262,6 +288,19 @@
       "ship_date": "2026-10-21",
       "device_type": "Mobile 200",
       "serial": "284685",
+      "conversation_id": null,
+      "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
+      "reason_category": null,
+      "is_undeliverable": true
+    },
+    {
+      "order_number": "SHOP-1335653",
+      "email": "colbeyfleishman@gmail.com",
+      "customer_name": "Colbey Fleishman",
+      "return_date": "2026-10-29",
+      "ship_date": "2026-10-06",
+      "device_type": "Mobile 200",
+      "serial": "284220",
       "conversation_id": null,
       "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
       "reason_category": null,
@@ -307,19 +346,6 @@
       "is_undeliverable": true
     },
     {
-      "order_number": "SHOP-1334754",
-      "email": "a.aj.salmon@gmail.com",
-      "customer_name": "Aggrey Salmon",
-      "return_date": "2026-09-29",
-      "ship_date": "2026-09-11",
-      "device_type": "Mobile 200",
-      "serial": "282583",
-      "conversation_id": "215475939367385",
-      "reason_summary": "Based on the conversation provided, there is no indication that Aggrey Salmon has returned the device or stated a reason for return. The conversation shows a customer seeking setup and feature information, but does not contain any complaint, dissatisfaction statement, or return request.",
-      "reason_category": "other",
-      "is_undeliverable": false
-    },
-    {
       "order_number": "SHOP-1334559",
       "email": "wendyviera@gmail.com",
       "customer_name": "Wendy Lucia Morales Viera",
@@ -329,6 +355,19 @@
       "serial": "290275",
       "conversation_id": "215476049798039",
       "reason_summary": "The customer initiated a return and subscription cancellation but did not provide specific details about the reason for returning the devices.",
+      "reason_category": "other",
+      "is_undeliverable": false
+    },
+    {
+      "order_number": "SHOP-1334754",
+      "email": "a.aj.salmon@gmail.com",
+      "customer_name": "Aggrey Salmon",
+      "return_date": "2026-09-29",
+      "ship_date": "2026-09-11",
+      "device_type": "Mobile 200",
+      "serial": "282583",
+      "conversation_id": "215475939367385",
+      "reason_summary": "Based on the conversation provided, there is no indication that Aggrey Salmon has returned the device or stated a reason for return. The conversation shows a customer seeking setup and feature information, but does not contain any complaint, dissatisfaction statement, or return request.",
       "reason_category": "other",
       "is_undeliverable": false
     },
@@ -450,19 +489,6 @@
       "is_undeliverable": true
     },
     {
-      "order_number": "SHOP-1333225",
-      "email": "kylebrown777@aol.com",
-      "customer_name": "Kyle Brown",
-      "return_date": "2026-08-18",
-      "ship_date": "2026-07-27",
-      "device_type": "Mobile 200",
-      "serial": "280184",
-      "conversation_id": "215475333768679",
-      "reason_summary": "The customer's return reason is not explicitly stated in the conversation. Kyle Brown initiated a return request for order SHOP-1333225 but never provided a specific reason for the return.",
-      "reason_category": "other",
-      "is_undeliverable": false
-    },
-    {
       "order_number": "SHOP-1333722",
       "email": "juliemd1980@hotmail.com",
       "customer_name": "Julie Moser",
@@ -489,17 +515,17 @@
       "is_undeliverable": true
     },
     {
-      "order_number": "SHOP-1333016",
-      "email": "danalarck@yahoo.com",
-      "customer_name": "Dana larck",
-      "return_date": "2026-08-14",
-      "ship_date": "2026-07-20",
+      "order_number": "SHOP-1333225",
+      "email": "kylebrown777@aol.com",
+      "customer_name": "Kyle Brown",
+      "return_date": "2026-08-18",
+      "ship_date": "2026-07-27",
       "device_type": "Mobile 200",
-      "serial": "281210",
-      "conversation_id": null,
-      "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
-      "reason_category": null,
-      "is_undeliverable": true
+      "serial": "280184",
+      "conversation_id": "215475333768679",
+      "reason_summary": "The customer's return reason is not explicitly stated in the conversation. Kyle Brown initiated a return request for order SHOP-1333225 but never provided a specific reason for the return.",
+      "reason_category": "other",
+      "is_undeliverable": false
     },
     {
       "order_number": "SHOP-1333044",
@@ -513,6 +539,19 @@
       "reason_summary": "Zachary Brown returned the GPS tracker because he has no use for it now, as stated: \"Would just like to return it, have no use for it now.\"",
       "reason_category": "no_longer_needed",
       "is_undeliverable": false
+    },
+    {
+      "order_number": "SHOP-1333016",
+      "email": "danalarck@yahoo.com",
+      "customer_name": "Dana larck",
+      "return_date": "2026-08-14",
+      "ship_date": "2026-07-20",
+      "device_type": "Mobile 200",
+      "serial": "281210",
+      "conversation_id": null,
+      "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
+      "reason_category": null,
+      "is_undeliverable": true
     },
     {
       "order_number": "SHOP-1332500",
@@ -580,16 +619,16 @@
       "is_undeliverable": true
     },
     {
-      "order_number": "SHOP-1332354",
-      "email": "irvin_221@hotmail.com",
-      "customer_name": "Irving Dicante",
+      "order_number": "SHOP-1332297",
+      "email": "brotherjosephjesusislove@gmail.com",
+      "customer_name": "Joseph hawkins sr",
       "return_date": "2026-07-07",
-      "ship_date": "2026-06-23",
+      "ship_date": "2026-06-22",
       "device_type": "Mobile 200",
-      "serial": "277509",
-      "conversation_id": "215474917221754",
-      "reason_summary": "The customer's return reason is not disclosed in the conversation. Irving Dicante initiated a return for order SHOP-1332354 but did not provide any explanation for why they wanted to return the GPS tracker.",
-      "reason_category": "other",
+      "serial": "278302",
+      "conversation_id": "215474824387971",
+      "reason_summary": "Joseph Hawkins returned the GPS tracker because he did not know the product required a subscription and was unhappy with the cost. After learning about the $19.99/month or $149.99/year subscription fees, he requested a better deal on the annual plan, and when denied, proceeded with the return.",
+      "reason_category": "subscription_cost_surprise",
       "is_undeliverable": false
     },
     {
@@ -619,16 +658,16 @@
       "is_undeliverable": true
     },
     {
-      "order_number": "SHOP-1332297",
-      "email": "brotherjosephjesusislove@gmail.com",
-      "customer_name": "Joseph hawkins sr",
+      "order_number": "SHOP-1332354",
+      "email": "irvin_221@hotmail.com",
+      "customer_name": "Irving Dicante",
       "return_date": "2026-07-07",
-      "ship_date": "2026-06-22",
+      "ship_date": "2026-06-23",
       "device_type": "Mobile 200",
-      "serial": "278302",
-      "conversation_id": "215474824387971",
-      "reason_summary": "Joseph Hawkins returned the GPS tracker because he did not know the product required a subscription and was unhappy with the cost. After learning about the $19.99/month or $149.99/year subscription fees, he requested a better deal on the annual plan, and when denied, proceeded with the return.",
-      "reason_category": "subscription_cost_surprise",
+      "serial": "277509",
+      "conversation_id": "215474917221754",
+      "reason_summary": "The customer's return reason is not disclosed in the conversation. Irving Dicante initiated a return for order SHOP-1332354 but did not provide any explanation for why they wanted to return the GPS tracker.",
+      "reason_category": "other",
       "is_undeliverable": false
     },
     {
@@ -645,19 +684,6 @@
       "is_undeliverable": true
     },
     {
-      "order_number": "SHOP-1331589",
-      "email": "sara.donley@yahoo.com",
-      "customer_name": "Sara Buff",
-      "return_date": "2026-06-09",
-      "ship_date": "2026-05-21",
-      "device_type": "Mobile 200",
-      "serial": "277630",
-      "conversation_id": null,
-      "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
-      "reason_category": null,
-      "is_undeliverable": true
-    },
-    {
       "order_number": "SHOP-1331260",
       "email": "moel2003@msn.com",
       "customer_name": "mohamed Elhadri",
@@ -665,6 +691,19 @@
       "ship_date": "2026-05-08",
       "device_type": "Mobile 200",
       "serial": "278137",
+      "conversation_id": null,
+      "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
+      "reason_category": null,
+      "is_undeliverable": true
+    },
+    {
+      "order_number": "SHOP-1331589",
+      "email": "sara.donley@yahoo.com",
+      "customer_name": "Sara Buff",
+      "return_date": "2026-06-09",
+      "ship_date": "2026-05-21",
+      "device_type": "Mobile 200",
+      "serial": "277630",
       "conversation_id": null,
       "reason_summary": "Undeliverable \u2014 no return conversation in Intercom",
       "reason_category": null,
