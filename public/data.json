@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-03T04:48:00",
+  "generated_at": "2026-12-03T04:50:56",
   "summary": {
-    "total_outreached": 5972,
+    "total_outreached": 5975,
     "activated": 3786,
-    "pending": 2139,
+    "pending": 2142,
     "returned": 47,
     "activation_rate": 63.4,
     "followup_sent": 4269,
     "followup_customers_reached": 2367,
     "followup_activated": 786,
     "followup_conversion_rate": 33.2,
-    "in_transit_sent": 5416,
+    "in_transit_sent": 5419,
     "in_transit_activated": 3612,
-    "in_transit_exclusive_sent": 2987,
+    "in_transit_exclusive_sent": 2990,
     "in_transit_exclusive_activated": 2638,
     "reengagement_sent": 906,
     "reengagement_activated": 37
@@ -136288,6 +136288,39 @@
       "status": "Pending",
       "activation_date": "",
       "activated_after_touch": null
+    },
+    {
+      "email": "chrisvd6820159@gmail.com",
+      "sent_date": "2026-12-03",
+      "serials": "287775",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "ammecate@gmail.com",
+      "sent_date": "2026-12-03",
+      "serials": "287779",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "kneedragger670@yahoo.com",
+      "sent_date": "2026-12-03",
+      "serials": "285006",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
     }
   ],
   "reengagement_customers": [
@@ -147153,8 +147186,8 @@
       "bounce_rate": 0.0
     },
     {
-      "requests": 26,
-      "delivered": 25,
+      "requests": 30,
+      "delivered": 29,
       "bounces": 0,
       "unsubscribes": 0,
       "unique_opens": 2,
@@ -147166,9 +147199,9 @@
       "followup": 0,
       "from_category_stats": true,
       "date": "2026-12-03",
-      "open_rate": 8.0,
+      "open_rate": 6.9,
       "click_rate": 0.0,
-      "delivery_rate": 96.2,
+      "delivery_rate": 96.7,
       "bounce_rate": 0.0
     }
   ],
@@ -147183,11 +147216,11 @@
     "total_bounces": 128,
     "total_requests": 15579,
     "total_unsubscribes": 0,
-    "avg_open_rate": 45.3,
+    "avg_open_rate": 45.2,
     "avg_click_rate": 0.87,
     "avg_delivery_rate": 91.3,
     "avg_bounce_rate": 0.82,
-    "data_note": "Open & click rates from Category Stats (activation-email + followup-email categories) (7383 delivered). Delivery rate across all 14228 campaign emails.",
+    "data_note": "Open & click rates from Category Stats (activation-email + followup-email categories) (7387 delivered). Delivery rate across all 14228 campaign emails.",
     "customer_tracked": 2744,
     "customer_delivered": 2680,
     "customer_opened": 1308,
