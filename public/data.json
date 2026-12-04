@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T08:34:30",
+  "generated_at": "2026-12-04T08:48:55",
   "summary": {
     "total_outreached": 6012,
     "activated": 3815,
@@ -149334,8 +149334,8 @@
       "delivered": 340,
       "bounces": 0,
       "unsubscribes": 0,
-      "unique_opens": 78,
-      "opens": 108,
+      "unique_opens": 79,
+      "opens": 110,
       "unique_clicks": 12,
       "clicks": 32,
       "in_transit": 274,
@@ -149343,7 +149343,7 @@
       "followup": 0,
       "from_category_stats": true,
       "date": "2026-12-04",
-      "open_rate": 22.9,
+      "open_rate": 23.2,
       "click_rate": 3.53,
       "delivery_rate": 98.8,
       "bounce_rate": 0.0
@@ -149355,7 +149355,7 @@
     "period_start": "2026-04-27",
     "period_end": "2026-12-04",
     "total_delivered": 14266,
-    "total_opens": 3404,
+    "total_opens": 3405,
     "total_clicks": 74,
     "total_bounces": 128,
     "total_requests": 15617,
