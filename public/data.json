@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-08T03:50:37",
+  "generated_at": "2026-12-08T04:03:39",
   "summary": {
     "total_outreached": 6060,
-    "activated": 3898,
-    "pending": 2114,
+    "activated": 3927,
+    "pending": 2085,
     "returned": 48,
-    "activation_rate": 64.3,
+    "activation_rate": 64.8,
     "followup_sent": 4452,
     "followup_customers_reached": 2464,
-    "followup_activated": 796,
-    "followup_conversion_rate": 32.3,
+    "followup_activated": 801,
+    "followup_conversion_rate": 32.5,
     "in_transit_sent": 5504,
-    "in_transit_activated": 3726,
+    "in_transit_activated": 3755,
     "in_transit_exclusive_sent": 2968,
-    "in_transit_exclusive_activated": 2722,
+    "in_transit_exclusive_activated": 2740,
     "reengagement_sent": 906,
     "reengagement_activated": 39
   },
@@ -1866,13 +1866,13 @@
       "batch_date": "2026-11-06",
       "label": "Nov 06",
       "total": 45,
-      "activated": 10,
-      "pending": 35,
+      "activated": 11,
+      "pending": 34,
       "returned": 0,
       "followup_sent": 38,
-      "followup_activated": 5,
-      "activation_rate": 22.2,
-      "followup_conv_rate": 13.2
+      "followup_activated": 6,
+      "activation_rate": 24.4,
+      "followup_conv_rate": 15.8
     },
     {
       "batch_date": "2026-11-09",
@@ -1938,13 +1938,13 @@
       "batch_date": "2026-11-20",
       "label": "Nov 20",
       "total": 61,
-      "activated": 10,
-      "pending": 51,
+      "activated": 11,
+      "pending": 50,
       "returned": 0,
       "followup_sent": 50,
-      "followup_activated": 3,
-      "activation_rate": 16.4,
-      "followup_conv_rate": 6.0
+      "followup_activated": 4,
+      "activation_rate": 18.0,
+      "followup_conv_rate": 8.0
     },
     {
       "batch_date": "2026-11-23",
@@ -1986,48 +1986,48 @@
       "batch_date": "2026-11-30",
       "label": "Nov 30",
       "total": 142,
-      "activated": 37,
-      "pending": 105,
+      "activated": 40,
+      "pending": 102,
       "returned": 0,
       "followup_sent": 96,
-      "followup_activated": 2,
-      "activation_rate": 26.1,
-      "followup_conv_rate": 2.1
+      "followup_activated": 5,
+      "activation_rate": 28.2,
+      "followup_conv_rate": 5.2
     },
     {
       "batch_date": "2026-12-01",
       "label": "Dec 01",
       "total": 24,
-      "activated": 4,
-      "pending": 20,
+      "activated": 5,
+      "pending": 19,
       "returned": 0,
       "followup_sent": 0,
       "followup_activated": 0,
-      "activation_rate": 16.7,
+      "activation_rate": 20.8,
       "followup_conv_rate": 0
     },
     {
       "batch_date": "2026-12-04",
       "label": "Dec 04",
       "total": 68,
-      "activated": 6,
-      "pending": 62,
+      "activated": 7,
+      "pending": 61,
       "returned": 0,
       "followup_sent": 0,
       "followup_activated": 0,
-      "activation_rate": 8.8,
+      "activation_rate": 10.3,
       "followup_conv_rate": 0
     },
     {
       "batch_date": "2026-12-07",
       "label": "Dec 07",
       "total": 39,
-      "activated": 1,
-      "pending": 37,
+      "activated": 5,
+      "pending": 33,
       "returned": 1,
       "followup_sent": 0,
       "followup_activated": 0,
-      "activation_rate": 2.6,
+      "activation_rate": 12.8,
       "followup_conv_rate": 0
     }
   ],
@@ -2044,8 +2044,8 @@
     },
     {
       "stage": "Activated",
-      "value": 1176,
-      "pct": 38.0
+      "value": 1187,
+      "pct": 38.4
     }
   ],
   "customers": [
@@ -64637,10 +64637,10 @@
       "fu2_date": "2026-11-23",
       "fu3_sent": true,
       "fu3_date": "2026-11-30",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "days_to_activate": 31,
+      "activated_after_touch": "T4",
       "sg_delivered": true,
       "sg_opened": true,
       "sg_clicked": false,
@@ -69787,10 +69787,10 @@
       "fu2_date": "2026-12-07",
       "fu3_sent": false,
       "fu3_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "days_to_activate": 17,
+      "activated_after_touch": "T3",
       "sg_delivered": true,
       "sg_opened": false,
       "sg_clicked": false,
@@ -72912,10 +72912,10 @@
       "fu2_date": "",
       "fu3_sent": false,
       "fu3_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "days_to_activate": 7,
+      "activated_after_touch": "T2",
       "sg_delivered": true,
       "sg_opened": true,
       "sg_clicked": false,
@@ -74037,10 +74037,10 @@
       "fu2_date": "",
       "fu3_sent": false,
       "fu3_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "days_to_activate": 8,
+      "activated_after_touch": "T2",
       "sg_delivered": true,
       "sg_opened": true,
       "sg_clicked": false,
@@ -74562,10 +74562,10 @@
       "fu2_date": "",
       "fu3_sent": false,
       "fu3_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "days_to_activate": 7,
+      "activated_after_touch": "T2",
       "sg_delivered": true,
       "sg_opened": true,
       "sg_clicked": false,
@@ -76562,10 +76562,10 @@
       "fu2_date": "",
       "fu3_sent": false,
       "fu3_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "days_to_activate": 6,
+      "activated_after_touch": "T1",
       "sg_delivered": true,
       "sg_opened": true,
       "sg_clicked": false,
@@ -78362,10 +78362,10 @@
       "fu2_date": "",
       "fu3_sent": false,
       "fu3_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "days_to_activate": 3,
+      "activated_after_touch": "T1",
       "sg_delivered": true,
       "sg_opened": true,
       "sg_clicked": false,
@@ -78962,10 +78962,10 @@
       "fu2_date": "",
       "fu3_sent": false,
       "fu3_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "days_to_activate": 0,
+      "activated_after_touch": "T1",
       "sg_delivered": true,
       "sg_opened": false,
       "sg_clicked": false,
@@ -79037,10 +79037,10 @@
       "fu2_date": "",
       "fu3_sent": false,
       "fu3_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "days_to_activate": 0,
+      "activated_after_touch": "T1",
       "sg_delivered": true,
       "sg_opened": true,
       "sg_clicked": false,
@@ -79087,10 +79087,10 @@
       "fu2_date": "",
       "fu3_sent": false,
       "fu3_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "days_to_activate": 1,
+      "activated_after_touch": "T1",
       "sg_delivered": true,
       "sg_opened": true,
       "sg_clicked": false,
@@ -79337,10 +79337,10 @@
       "fu2_date": "",
       "fu3_sent": false,
       "fu3_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "days_to_activate": null,
-      "activated_after_touch": null,
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "days_to_activate": 0,
+      "activated_after_touch": "T1",
       "sg_delivered": true,
       "sg_opened": true,
       "sg_clicked": false,
@@ -79351,9 +79351,9 @@
     }
   ],
   "activation_timing": {
-    "total_activated": 1176,
-    "with_activation_date": 1176,
-    "avg_days_to_activate": 23.9,
+    "total_activated": 1187,
+    "with_activation_date": 1187,
+    "avg_days_to_activate": 23.7,
     "median_days_to_activate": 10,
     "by_touch": [
       {
@@ -79361,53 +79361,53 @@
         "label": "After In-Transit",
         "desc": "Activated before the first follow-up email",
         "count": 16,
-        "pct": 1.4
+        "pct": 1.3
       },
       {
         "touch": "T1",
         "label": "After Touch 1",
         "desc": "Activated without needing a follow-up",
-        "count": 364,
-        "pct": 31.0
+        "count": 370,
+        "pct": 31.2
       },
       {
         "touch": "T2",
         "label": "After Touch 2",
         "desc": "Activated after the second email",
-        "count": 409,
-        "pct": 34.8
+        "count": 412,
+        "pct": 34.7
       },
       {
         "touch": "T3",
         "label": "After Touch 3",
         "desc": "Activated after the third email",
-        "count": 107,
+        "count": 108,
         "pct": 9.1
       },
       {
         "touch": "T4",
         "label": "After Personal Note",
         "desc": "Activated after the personal note from Kevin",
-        "count": 280,
-        "pct": 23.8
+        "count": 281,
+        "pct": 23.7
       }
     ],
     "days_distribution": [
       {
         "bucket": "\u2264 3d",
-        "count": 262
+        "count": 267
       },
       {
         "bucket": "4\u20137d",
-        "count": 151
+        "count": 154
       },
       {
         "bucket": "8\u201314d",
-        "count": 153
+        "count": 154
       },
       {
         "bucket": "15\u201321d",
-        "count": 96
+        "count": 97
       },
       {
         "bucket": "22\u201330d",
@@ -79415,7 +79415,7 @@
       },
       {
         "bucket": "31\u201345d",
-        "count": 77
+        "count": 78
       },
       {
         "bucket": "46+d",
@@ -123442,9 +123442,9 @@
       "days_since": 4,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "rob@raintownrealty.com",
@@ -123717,9 +123717,9 @@
       "days_since": 4,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "mc.beast.trucks@gmail.com",
@@ -123728,9 +123728,9 @@
       "days_since": 4,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "veronicaf27@yahoo.com",
@@ -123860,9 +123860,9 @@
       "days_since": 4,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "stephaniew@comfortrehab.com",
@@ -127831,9 +127831,9 @@
       "days_since": 34,
       "fu_sent": true,
       "fu_date": "2026-11-06",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "lakepond1@gmail.com",
@@ -127886,9 +127886,9 @@
       "days_since": 4,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "tracylfoster@icloud.com",
@@ -129965,9 +129965,9 @@
       "days_since": 28,
       "fu_sent": true,
       "fu_date": "2026-11-20",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "scubamonster2@aol.com",
@@ -130295,9 +130295,9 @@
       "days_since": 4,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "itsabrahammedellin@gmail.com",
@@ -130361,9 +130361,9 @@
       "days_since": 4,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "crachal03@aol.com",
@@ -130658,9 +130658,9 @@
       "days_since": 4,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "eriqqq714@yahoo.com",
@@ -134002,9 +134002,9 @@
       "days_since": 20,
       "fu_sent": true,
       "fu_date": "2026-11-30",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "oscarmachin1790@gmail.com",
@@ -134200,9 +134200,9 @@
       "days_since": 19,
       "fu_sent": true,
       "fu_date": "2026-11-30",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "jayceepainting@yahoo.com",
@@ -134508,9 +134508,9 @@
       "days_since": 18,
       "fu_sent": true,
       "fu_date": "2026-11-30",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "lilbro83.cv31@gmail.com",
@@ -134981,9 +134981,9 @@
       "days_since": 15,
       "fu_sent": true,
       "fu_date": "2026-12-01",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "cghalvarez1@gmail.com",
@@ -137016,9 +137016,9 @@
       "days_since": 14,
       "fu_sent": true,
       "fu_date": "2026-12-04",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "fkerow03@gmail.com",
@@ -137137,9 +137137,9 @@
       "days_since": 13,
       "fu_sent": true,
       "fu_date": "2026-12-07",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "phillipsray@ymail.com",
@@ -137181,9 +137181,9 @@
       "days_since": 13,
       "fu_sent": true,
       "fu_date": "2026-12-07",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "classicalpainting1999@gmail.com",
@@ -137258,9 +137258,9 @@
       "days_since": 13,
       "fu_sent": true,
       "fu_date": "2026-12-07",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "gsmith0991@gmail.com",
@@ -137555,9 +137555,9 @@
       "days_since": 13,
       "fu_sent": true,
       "fu_date": "2026-12-07",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "treford8@yahoo.com",
@@ -138314,9 +138314,9 @@
       "days_since": 7,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "sousse576@gmail.com",
@@ -138435,9 +138435,9 @@
       "days_since": 7,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "0iram209@gmail.com",
@@ -138490,9 +138490,9 @@
       "days_since": 6,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "mansamussa888@gmail.com",
@@ -138798,9 +138798,9 @@
       "days_since": 5,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "dionsenger@hotmail.com",
@@ -138963,9 +138963,9 @@
       "days_since": 5,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "jaironbarrios3534@gmail.com",
@@ -139348,9 +139348,9 @@
       "days_since": 4,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "coco32ave@yahoo.com",
@@ -139689,9 +139689,9 @@
       "days_since": 1,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "apeatu@yahoo.co.uk",
@@ -139832,9 +139832,9 @@
       "days_since": 1,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "millerjay5679@gmail.com",
@@ -139843,9 +139843,9 @@
       "days_since": 1,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-08",
+      "activated_after_touch": "T0"
     },
     {
       "email": "jmcneil725@gmail.com",
@@ -139854,9 +139854,9 @@
       "days_since": 1,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-12-07",
+      "activated_after_touch": "T0"
     },
     {
       "email": "frank.meric@icloud.com",
