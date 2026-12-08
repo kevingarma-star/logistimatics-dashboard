@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-08T05:02:27",
+  "generated_at": "2026-12-08T05:32:35",
   "summary": {
-    "total_outreached": 6060,
+    "total_outreached": 6090,
     "activated": 3927,
-    "pending": 2085,
+    "pending": 2115,
     "returned": 48,
-    "activation_rate": 64.8,
+    "activation_rate": 64.5,
     "followup_sent": 4452,
     "followup_customers_reached": 2464,
     "followup_activated": 801,
     "followup_conversion_rate": 32.5,
-    "in_transit_sent": 5504,
+    "in_transit_sent": 5534,
     "in_transit_activated": 3755,
-    "in_transit_exclusive_sent": 2968,
+    "in_transit_exclusive_sent": 2998,
     "in_transit_exclusive_activated": 2740,
     "reengagement_sent": 906,
     "reengagement_activated": 39
@@ -87103,6 +87103,116 @@
       "activated_after_touch": "T0"
     },
     {
+      "email": "coffinja@me.com",
+      "sent_date": "2026-12-08",
+      "serials": "286084",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "sferg0205@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "286085",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "vaughan.ranier@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "286086",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "merlysef@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "286073",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "thetimwigington@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "287115",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "ramirezm0503@comcast.net",
+      "sent_date": "2026-12-08",
+      "serials": "286077",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "jscottdrennan@me.com",
+      "sent_date": "2026-12-08",
+      "serials": "287129",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "clint@oakandsteelcontracting.com",
+      "sent_date": "2026-12-08",
+      "serials": "286089",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "festerslanstone@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "287128",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "jhaff003@yahoo.com",
+      "sent_date": "2026-12-08",
+      "serials": "287127",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
       "email": "jakesterling42@gmail.com",
       "sent_date": "2026-07-08",
       "serials": "281541",
@@ -98334,6 +98444,17 @@
       "activated_after_touch": "T0"
     },
     {
+      "email": "kyleholp817@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "292234",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
       "email": "cccain@aol.com",
       "sent_date": "2026-08-04",
       "serials": "280790,280794",
@@ -100182,6 +100303,17 @@
       "activated_after_touch": "T0"
     },
     {
+      "email": "avento22@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "286087,287126",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
       "email": "mohsinmushtaq855@yahoo.com",
       "sent_date": "2026-08-11",
       "serials": "280986",
@@ -100389,6 +100521,17 @@
       "status": "Activated",
       "activation_date": "2026-08-20",
       "activated_after_touch": "T0"
+    },
+    {
+      "email": "laidungvn@yahoo.com",
+      "sent_date": "2026-12-08",
+      "serials": "286082",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
     },
     {
       "email": "a102030405060708090z@gmail.com",
@@ -105330,6 +105473,83 @@
       "activated_after_touch": "T0"
     },
     {
+      "email": "docvideo94@yahoo.com",
+      "sent_date": "2026-12-08",
+      "serials": "286329",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "doisuytu@yahoo.com",
+      "sent_date": "2026-12-08",
+      "serials": "286076",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "valeriefactor@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "287581",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "bruce.edel@yahoo.com",
+      "sent_date": "2026-12-08",
+      "serials": "286328",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "mike.logistimatics@spiralcraft.com",
+      "sent_date": "2026-12-08",
+      "serials": "286327",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "hernandez_edgar17@yahoo.com",
+      "sent_date": "2026-12-08",
+      "serials": "286326,286325",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "kevincarpenter062268@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "286078",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
       "email": "keifmartin51@gmail.com",
       "sent_date": "2026-09-01",
       "serials": "280148",
@@ -105924,6 +106144,17 @@
       "activated_after_touch": null
     },
     {
+      "email": "leytoncbr1000@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "286319",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
       "email": "burket@burkeaerospace.com",
       "sent_date": "2026-09-01",
       "serials": "280045",
@@ -106186,6 +106417,105 @@
       "status": "Activated",
       "activation_date": "2026-09-09",
       "activated_after_touch": "T0"
+    },
+    {
+      "email": "michaelanthonydunn@yahoo.com",
+      "sent_date": "2026-12-08",
+      "serials": "286822",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "kieleadick@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "286317,286318",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "jeneenmadden@aol.com",
+      "sent_date": "2026-12-08",
+      "serials": "286316",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "vbabe692@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "286074",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "patrick.kimmel@yahoo.com",
+      "sent_date": "2026-12-08",
+      "serials": "286079",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "jtwest87@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "286081",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "dl12123@yahoo.com",
+      "sent_date": "2026-12-08",
+      "serials": "287449",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "jmthomas9269@gmail.com",
+      "sent_date": "2026-12-08",
+      "serials": "287120",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
+    },
+    {
+      "email": "martin_gallegos2003@yahoo.com",
+      "sent_date": "2026-12-08",
+      "serials": "287125",
+      "days_since": 0,
+      "fu_sent": false,
+      "fu_date": "",
+      "status": "Pending",
+      "activation_date": "",
+      "activated_after_touch": null
     },
     {
       "email": "asau985@gmail.com",
@@ -150887,24 +151217,43 @@
       "click_rate": 2.64,
       "delivery_rate": 97.3,
       "bounce_rate": 0.0
+    },
+    {
+      "requests": 40,
+      "delivered": 39,
+      "bounces": 1,
+      "unsubscribes": 0,
+      "unique_opens": 13,
+      "opens": 22,
+      "unique_clicks": 1,
+      "clicks": 3,
+      "in_transit": 40,
+      "activation": 0,
+      "followup": 0,
+      "date": "2026-12-08",
+      "from_category_stats": true,
+      "open_rate": 33.3,
+      "click_rate": 2.56,
+      "delivery_rate": 97.5,
+      "bounce_rate": 2.5
     }
   ],
   "sendgrid_summary": {
     "has_campaign_data": true,
     "data_source": "category_stats",
     "period_start": "2026-04-27",
-    "period_end": "2026-12-07",
+    "period_end": "2026-12-08",
     "total_delivered": 14636,
-    "total_opens": 3593,
-    "total_clicks": 105,
+    "total_opens": 3606,
+    "total_clicks": 106,
     "total_bounces": 128,
     "total_requests": 15992,
     "total_unsubscribes": 0,
     "avg_open_rate": 44.6,
-    "avg_click_rate": 1.3,
+    "avg_click_rate": 1.31,
     "avg_delivery_rate": 91.5,
     "avg_bounce_rate": 0.8,
-    "data_note": "Open & click rates from Category Stats (activation-email + followup-email categories) (8051 delivered). Delivery rate across all 14636 campaign emails.",
+    "data_note": "Open & click rates from Category Stats (activation-email + followup-email categories) (8090 delivered). Delivery rate across all 14636 campaign emails.",
     "customer_tracked": 2851,
     "customer_delivered": 2785,
     "customer_opened": 1377,
