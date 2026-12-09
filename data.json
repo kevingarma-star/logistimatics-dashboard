@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T11:32:35",
+  "generated_at": "2026-12-09T11:49:43",
   "summary": {
     "total_outreached": 6174,
     "activated": 3952,
@@ -152173,7 +152173,7 @@
       "bounces": 0,
       "unsubscribes": 0,
       "unique_opens": 15,
-      "opens": 33,
+      "opens": 34,
       "unique_clicks": 1,
       "clicks": 7,
       "in_transit": 31,
