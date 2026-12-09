@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T11:03:12",
+  "generated_at": "2026-12-09T11:32:35",
   "summary": {
     "total_outreached": 6174,
     "activated": 3952,
@@ -152216,35 +152216,42 @@
   "survey_summary": {
     "has_survey_data": true,
     "surveys_sent": 1708,
-    "total_responses": 39,
+    "total_responses": 40,
     "response_rate": 2.3,
     "breakdown": [
       {
         "reason": "time",
         "label": "Haven't had time yet",
         "count": 12,
-        "pct": 30.8
+        "pct": 30.0
       },
       {
         "reason": "need",
         "label": "Don't need it yet",
         "count": 6,
-        "pct": 15.4
+        "pct": 15.0
       },
       {
         "reason": "activation",
         "label": "Issue with the activation page",
-        "count": 9,
-        "pct": 23.1
+        "count": 10,
+        "pct": 25.0
       },
       {
         "reason": "ready",
         "label": "Not ready for a paying subscription",
         "count": 11,
-        "pct": 28.2
+        "pct": 27.5
       }
     ],
     "recent": [
+      {
+        "date": "2026-12-09",
+        "email": "garciarconstruction@gmail.com",
+        "name": "Rosa",
+        "reason": "activation",
+        "reason_label": "Issue with the activation page"
+      },
       {
         "date": "2026-11-27",
         "email": "khogan113@gmail.com",
@@ -152375,13 +152382,6 @@
         "date": "2026-08-26",
         "email": "bill@billrinaldi.com",
         "name": "Bill",
-        "reason": "time",
-        "reason_label": "Haven't had time yet"
-      },
-      {
-        "date": "2026-08-26",
-        "email": "nickywolverton@gmail.com",
-        "name": "Edith",
         "reason": "time",
         "reason_label": "Haven't had time yet"
       }
@@ -152660,6 +152660,13 @@
       "name": "Kevin",
       "reason": "time",
       "reason_label": "Haven't had time yet"
+    },
+    {
+      "date": "2026-12-09",
+      "email": "garciarconstruction@gmail.com",
+      "name": "Rosa",
+      "reason": "activation",
+      "reason_label": "Issue with the activation page"
     }
   ]
 }
