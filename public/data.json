@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T12:01:40",
+  "generated_at": "2026-12-16T17:27:48",
   "summary": {
     "total_outreached": 6462,
     "activated": 4116,
@@ -159808,8 +159808,8 @@
       "delivered": 24,
       "bounces": 0,
       "unsubscribes": 0,
-      "unique_opens": 15,
-      "opens": 22,
+      "unique_opens": 23,
+      "opens": 32,
       "unique_clicks": 1,
       "clicks": 1,
       "in_transit": 24,
@@ -159817,7 +159817,7 @@
       "followup": 0,
       "from_category_stats": true,
       "date": "2026-12-16",
-      "open_rate": 62.5,
+      "open_rate": 95.8,
       "click_rate": 4.17,
       "delivery_rate": 100.0,
       "bounce_rate": 0.0
@@ -159829,12 +159829,12 @@
     "period_start": "2026-04-27",
     "period_end": "2026-12-16",
     "total_delivered": 15921,
-    "total_opens": 3717,
+    "total_opens": 3725,
     "total_clicks": 122,
     "total_bounces": 131,
     "total_requests": 17314,
     "total_unsubscribes": 0,
-    "avg_open_rate": 44.9,
+    "avg_open_rate": 45.0,
     "avg_click_rate": 1.47,
     "avg_delivery_rate": 92.0,
     "avg_bounce_rate": 0.76,
@@ -159852,35 +159852,42 @@
   "survey_summary": {
     "has_survey_data": true,
     "surveys_sent": 1775,
-    "total_responses": 42,
+    "total_responses": 43,
     "response_rate": 2.4,
     "breakdown": [
       {
         "reason": "time",
         "label": "Haven't had time yet",
         "count": 14,
-        "pct": 33.3
+        "pct": 32.6
       },
       {
         "reason": "need",
         "label": "Don't need it yet",
         "count": 6,
-        "pct": 14.3
+        "pct": 14.0
       },
       {
         "reason": "activation",
         "label": "Issue with the activation page",
         "count": 10,
-        "pct": 23.8
+        "pct": 23.3
       },
       {
         "reason": "ready",
         "label": "Not ready for a paying subscription",
-        "count": 11,
-        "pct": 26.2
+        "count": 12,
+        "pct": 27.9
       }
     ],
     "recent": [
+      {
+        "date": "2026-12-16",
+        "email": "matthew",
+        "name": "Matthew",
+        "reason": "ready",
+        "reason_label": "Not ready for a paying subscription"
+      },
       {
         "date": "2026-12-14",
         "email": "snance@community-bridge.com",
@@ -160013,13 +160020,6 @@
         "name": "Tranard",
         "reason": "ready",
         "reason_label": "Not ready for a paying subscription"
-      },
-      {
-        "date": "2026-09-03",
-        "email": "olivercardenas601@yahoo.com",
-        "name": "Oliver",
-        "reason": "time",
-        "reason_label": "Haven't had time yet"
       }
     ]
   },
@@ -160317,6 +160317,13 @@
       "name": "Ashkan",
       "reason": "time",
       "reason_label": "Haven't had time yet"
+    },
+    {
+      "date": "2026-12-16",
+      "email": "matthew",
+      "name": "Matthew",
+      "reason": "ready",
+      "reason_label": "Not ready for a paying subscription"
     }
   ]
 }
