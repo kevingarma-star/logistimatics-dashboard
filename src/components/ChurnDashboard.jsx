@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react'
 import {
   ComposedChart, BarChart, Bar, Line, XAxis, YAxis,
   CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  PieChart, Pie, Cell,
 } from 'recharts'
 import KPICard from './KPICard'
 import InsightsPage from './InsightsPage'
@@ -175,8 +176,12 @@ function SegmentChart({ title, data, nameKey, color = '#00d4ff' }) {
 // ── Churn drill-down modal ────────────────────────────────────────────────────
 
 function ChurnDrillModal({ title, sub, rows, mode, onClose }) {
-  const [search, setSearch] = useState('')
-  const [sortKey, setSortKey] = useState(
+  // 'chart' view is the entry point for cancel mode; all others go straight to table
+  const [view,           setView]           = useState(mode === 'cancel' ? 'chart' : 'table')
+  const [categoryFilter, setCategoryFilter] = useState(null)
+  const [hoverIdx,       setHoverIdx]       = useState(null)
+  const [search,         setSearch]         = useState('')
+  const [sortKey,        setSortKey]        = useState(
     mode === 'pending' ? 'term_end_at' : 'initiated_at'
   )
   const [sortDir, setSortDir] = useState(
@@ -194,10 +199,28 @@ function ChurnDrillModal({ title, sub, rows, mode, onClose }) {
     return () => { document.body.style.overflow = '' }
   }, [])
 
+  // Category breakdown for pie chart
+  const chartData = useMemo(() => {
+    const byCategory = {}
+    rows.forEach(r => {
+      const cat = r.cancel_category || 'Unknown'
+      if (!byCategory[cat]) byCategory[cat] = { name: cat, count: 0, mrr: 0 }
+      byCategory[cat].count++
+      byCategory[cat].mrr += Number(r.mrr_at_cancel_usd) || 0
+    })
+    return Object.values(byCategory).sort((a, b) => b.count - a.count)
+  }, [rows])
+
+  // Apply category filter before search
+  const displayRows = useMemo(() => {
+    if (!categoryFilter) return rows
+    return rows.filter(r => (r.cancel_category || 'Unknown') === categoryFilter)
+  }, [rows, categoryFilter])
+
   const filtered = useMemo(() => {
     const q = search.toLowerCase()
-    if (!q) return rows
-    return rows.filter(r =>
+    if (!q) return displayRows
+    return displayRows.filter(r =>
       (r.account_title || '').toLowerCase().includes(q) ||
       (r.primary_contact_email || '').toLowerCase().includes(q) ||
       (r.primary_contact_name || '').toLowerCase().includes(q) ||
@@ -205,7 +228,7 @@ function ChurnDrillModal({ title, sub, rows, mode, onClose }) {
       (r.cancel_category || '').toLowerCase().includes(q) ||
       (r.device_model || '').toLowerCase().includes(q)
     )
-  }, [rows, search])
+  }, [displayRows, search])
 
   const sorted = useMemo(() => {
     return [...filtered].sort((a, b) => {
@@ -229,23 +252,38 @@ function ChurnDrillModal({ title, sub, rows, mode, onClose }) {
     borderBottom: '1px solid rgba(255,255,255,0.06)', userSelect: 'none',
   })
 
-  const totalMrr = rows.reduce((s, r) => s + (Number(r.mrr_at_cancel_usd) || 0), 0)
+  const totalMrr     = rows.reduce((s, r) => s + (Number(r.mrr_at_cancel_usd) || 0), 0)
+  const filteredMrr  = displayRows.reduce((s, r) => s + (Number(r.mrr_at_cancel_usd) || 0), 0)
 
   const exportCsv = () => {
     const cols = mode === 'pending'
       ? ['account_title','primary_contact_email','device_model','plan_months','mrr_at_cancel_usd','initiated_by','term_end_at']
       : mode === 'winback'
         ? ['account_title','primary_contact_email','initiated_at','mrr_at_cancel_usd','cancel_category','recovery','recovered_subscription_id']
-        : ['initiated_at','account_title','primary_contact_email','device_model','cancel_category','reason','mrr_at_cancel_usd','staff_name']
+        : mode === 'seasonal'
+          ? ['initiated_at','device_serial','device_model','account_title','primary_contact_email','cancel_category','reason','mrr_at_cancel_usd','outcome','staff_name']
+          : ['initiated_at','account_title','primary_contact_email','device_model','cancel_category','reason','mrr_at_cancel_usd','staff_name']
     const header = cols.join(',')
     const lines = sorted.map(r => cols.map(c => JSON.stringify(r[c] ?? '')).join(','))
     const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv' })
     const a = Object.assign(document.createElement('a'), {
       href: URL.createObjectURL(blob),
-      download: `churn-${mode}-${new Date().toISOString().slice(0, 10)}.csv`,
+      download: `churn-${mode}-${categoryFilter ? categoryFilter.replace(/\W+/g,'-') : 'all'}-${new Date().toISOString().slice(0,10)}.csv`,
     })
     a.click()
     URL.revokeObjectURL(a.href)
+  }
+
+  const drillInto = (catName) => {
+    setCategoryFilter(catName)
+    setSearch('')
+    setView('table')
+  }
+
+  const backToChart = () => {
+    setCategoryFilter(null)
+    setSearch('')
+    setView('chart')
   }
 
   return (
@@ -262,147 +300,318 @@ function ChurnDrillModal({ title, sub, rows, mode, onClose }) {
         display: 'flex', flexDirection: 'column',
         animation: 'slideIn 0.25s cubic-bezier(0.16,1,0.3,1)',
       }}>
+
         {/* Header */}
         <div style={{ padding: '20px 24px 16px', borderBottom: '1px solid rgba(0,212,255,0.1)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
           <div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: '#f0f4ff', marginBottom: 4 }}>{title}</div>
-            {sub && <div style={{ fontSize: 12, color: '#8892a4', marginBottom: 6 }}>{sub}</div>}
-            <div style={{ display: 'flex', gap: 16 }}>
+            {/* Breadcrumb for drill-through */}
+            {categoryFilter && (
+              <button
+                onClick={backToChart}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8892a4', fontSize: 12, padding: '0 0 6px 0', fontFamily: 'Inter, sans-serif', display: 'flex', alignItems: 'center', gap: 6 }}
+              >
+                ← All categories
+              </button>
+            )}
+            <div style={{ fontSize: 16, fontWeight: 700, color: '#f0f4ff', marginBottom: 4 }}>
+              {categoryFilter
+                ? <><span style={{ color: CAT_COLORS[categoryFilter] || '#00d4ff' }}>{categoryFilter}</span></>
+                : title}
+            </div>
+            {!categoryFilter && sub && <div style={{ fontSize: 12, color: '#8892a4', marginBottom: 6 }}>{sub}</div>}
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 11, color: '#00d4ff', fontFamily: 'JetBrains Mono, monospace' }}>
-                {sorted.length}{search ? ` of ${rows.length}` : ''} records
+                {view === 'chart'
+                  ? `${rows.length} records`
+                  : `${sorted.length}${search ? ` of ${displayRows.length}` : ''} records`}
               </span>
-              {mode !== 'pending' && totalMrr > 0 && (
+              {mode !== 'pending' && (categoryFilter ? filteredMrr : totalMrr) > 0 && (
                 <span style={{ fontSize: 11, color: '#ff4757', fontFamily: 'JetBrains Mono, monospace' }}>
-                  {fmtMrr(totalMrr)} MRR
+                  {fmtMrr(categoryFilter ? filteredMrr : totalMrr)} MRR
                 </span>
               )}
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-            <button onClick={exportCsv} style={{ padding: '6px 12px', fontSize: 11, background: 'rgba(0,229,160,0.1)', color: '#00e5a0', border: '1px solid rgba(0,229,160,0.3)', borderRadius: 6, cursor: 'pointer', fontFamily: 'Inter, sans-serif' }}>
-              Export CSV
-            </button>
+            {view === 'table' && (
+              <button onClick={exportCsv} style={{ padding: '6px 12px', fontSize: 11, background: 'rgba(0,229,160,0.1)', color: '#00e5a0', border: '1px solid rgba(0,229,160,0.3)', borderRadius: 6, cursor: 'pointer', fontFamily: 'Inter, sans-serif' }}>
+                Export CSV
+              </button>
+            )}
             <button onClick={onClose} style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, cursor: 'pointer', color: '#8892a4', fontSize: 18 }}>×</button>
           </div>
         </div>
 
-        {/* Search */}
-        <div style={{ padding: '12px 24px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-          <input
-            autoFocus
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search by account, email, reason, device…"
-            style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', fontSize: 12, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(0,212,255,0.2)', borderRadius: 6, color: '#f0f4ff', outline: 'none', fontFamily: 'Inter, sans-serif' }}
-          />
-        </div>
+        {/* ── CHART VIEW ── */}
+        {view === 'chart' && (
+          <div style={{ flex: 1, overflowY: 'auto', padding: '32px 24px' }}>
+            <div style={{ display: 'flex', gap: 40, alignItems: 'center', flexWrap: 'wrap' }}>
 
-        {/* Table */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '0 24px 24px' }}>
-          {sorted.length === 0 ? (
-            <div style={{ textAlign: 'center', color: '#4a5568', fontSize: 13, padding: '48px 0' }}>
-              {search ? 'No records match your search' : 'No records to display'}
-            </div>
-          ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, marginTop: 8 }}>
-
-              {/* cancel / category mode */}
-              {mode === 'cancel' && <>
-                <thead><tr>
-                  {[['initiated_at','Date'],['account_title','Account'],['primary_contact_email','Email'],['device_model','Device'],['cancel_category','Category'],['reason','Reason'],['mrr_at_cancel_usd','MRR'],['staff_name','Staff']].map(([k,l]) => (
-                    <th key={k} onClick={() => toggleSort(k)} style={thStyle(k)}>{l}{sortKey===k&&(sortDir==='asc'?' ↑':' ↓')}</th>
-                  ))}
-                </tr></thead>
-                <tbody>
-                  {sorted.map((r,i) => (
-                    <tr key={r.cancellation_id||i}
-                      onClick={() => r.conversation_url && window.open(r.conversation_url,'_blank','noopener')}
-                      style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', cursor: r.conversation_url ? 'pointer' : 'default', transition:'background 0.1s' }}
-                      onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.03)'}
-                      onMouseLeave={e => e.currentTarget.style.background='transparent'}
-                    >
-                      <td style={{ padding:'8px 8px', color:'#00d4ff', fontFamily:'JetBrains Mono, monospace', whiteSpace:'nowrap', fontSize:11 }}>{(r.initiated_at||'').slice(0,10)||'—'}</td>
-                      <td style={{ padding:'8px 8px' }}>
-                        <div style={{ color:'#f0f4ff', fontWeight:500, fontSize:12 }}>{r.account_title||'—'}</div>
-                        {r.primary_contact_name && <div style={{ color:'#4a5568', fontSize:10 }}>{r.primary_contact_name}</div>}
-                      </td>
-                      <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11, maxWidth:160, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r.primary_contact_email||'—'}</td>
-                      <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11 }}>{r.device_model||'—'}</td>
-                      <td style={{ padding:'8px 8px' }}><span style={{ fontSize:10, color:CAT_COLORS[r.cancel_category]||'#8892a4', fontWeight:600 }}>{r.cancel_category||'—'}</span></td>
-                      <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11, maxWidth:160, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r.reason!=='Unknown'?r.reason:'—'}</td>
-                      <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', color:'#f0f4ff' }}>{fmtMrr(r.mrr_at_cancel_usd)}</td>
-                      <td style={{ padding:'8px 8px', color: r.staff_name==='Unattributed'?'#4a5568':'#8892a4', fontSize:11, fontStyle: r.staff_name==='Unattributed'?'italic':undefined }}>{r.staff_name==='Unattributed'?'—':r.staff_name}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </>}
-
-              {/* pending mode */}
-              {mode === 'pending' && <>
-                <thead><tr>
-                  {[['account_title','Account'],['primary_contact_email','Email'],['device_model','Device'],['plan_months','Plan'],['mrr_at_cancel_usd','MRR'],['initiated_by','Initiated by'],['term_end_at','Term ends']].map(([k,l]) => (
-                    <th key={k} onClick={() => toggleSort(k)} style={thStyle(k)}>{l}{sortKey===k&&(sortDir==='asc'?' ↑':' ↓')}</th>
-                  ))}
-                  <th style={{ padding:'10px 8px', color:'#8892a4', fontWeight:600, fontSize:10, textTransform:'uppercase', letterSpacing:'0.6px', borderBottom:'1px solid rgba(255,255,255,0.06)' }}>Days left</th>
-                </tr></thead>
-                <tbody>
-                  {sorted.map((r,i) => {
-                    const d = daysLeft(r.term_end_at)
-                    const ov = r.pending_overdue || (d !== null && d < 0)
+              {/* Donut */}
+              <div style={{ position: 'relative', flexShrink: 0 }}>
+                <PieChart width={260} height={260}>
+                  <Pie
+                    data={chartData}
+                    cx={130} cy={130}
+                    innerRadius={78} outerRadius={118}
+                    dataKey="count"
+                    stroke="none"
+                    paddingAngle={2}
+                    onMouseEnter={(_, i) => setHoverIdx(i)}
+                    onMouseLeave={() => setHoverIdx(null)}
+                    onClick={d => drillInto(d.name)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    {chartData.map((entry, i) => (
+                      <Cell
+                        key={entry.name}
+                        fill={CAT_COLORS[entry.name] || '#4a5568'}
+                        opacity={hoverIdx !== null && hoverIdx !== i ? 0.35 : 1}
+                        style={{ transition: 'opacity 0.15s' }}
+                      />
+                    ))}
+                  </Pie>
+                </PieChart>
+                {/* Center label — switches to hovered slice data on hover */}
+                <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center', pointerEvents: 'none', width: 130 }}>
+                  {hoverIdx !== null && chartData[hoverIdx] ? (() => {
+                    const d = chartData[hoverIdx]
+                    const color = CAT_COLORS[d.name] || '#00d4ff'
                     return (
-                      <tr key={r.cancellation_id||i}
-                        style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', background: ov?'rgba(255,71,87,0.04)':'transparent' }}
-                        onMouseEnter={e => e.currentTarget.style.background=ov?'rgba(255,71,87,0.07)':'rgba(255,255,255,0.03)'}
-                        onMouseLeave={e => e.currentTarget.style.background=ov?'rgba(255,71,87,0.04)':'transparent'}
-                      >
-                        <td style={{ padding:'8px 8px' }}><div style={{ color:ov?'#ff4757':'#f0f4ff', fontWeight:500, fontSize:12 }}>{r.account_title||'—'}</div></td>
-                        <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>{r.primary_contact_email||'—'}</td>
-                        <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11 }}>{r.device_model||'—'}</td>
-                        <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', fontSize:11, color:'#8892a4' }}>{r.plan_months?`${r.plan_months}mo`:'—'}</td>
-                        <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', color:'#f0f4ff' }}>{fmtMrr(r.mrr_at_cancel_usd)}</td>
-                        <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11 }}>{r.initiated_by||'—'}</td>
-                        <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', fontSize:11, color:ov?'#ff4757':'#8892a4' }}>{r.term_end_at?r.term_end_at.slice(0,10):'—'}</td>
-                        <td style={{ padding:'8px 8px' }}>
-                          {d!==null?<span style={{ fontFamily:'JetBrains Mono, monospace', fontSize:11, fontWeight:600, color:ov?'#ff4757':d<=7?'#ffb700':'#8892a4' }}>{ov?`${Math.abs(d)}d ago`:`${d}d`}</span>:<span style={{ color:'#4a5568' }}>—</span>}
-                        </td>
-                      </tr>
+                      <>
+                        <div style={{ fontSize: 26, fontWeight: 700, color, fontFamily: 'JetBrains Mono, monospace', lineHeight: 1.1 }}>{d.count.toLocaleString()}</div>
+                        <div style={{ fontSize: 10, color, opacity: 0.7, fontFamily: 'JetBrains Mono, monospace', marginTop: 2 }}>{Math.round(d.count / rows.length * 100)}%</div>
+                        <div style={{ fontSize: 10, color: '#ff4757', fontFamily: 'JetBrains Mono, monospace', marginTop: 3 }}>{fmtMrr(d.mrr)}</div>
+                      </>
                     )
-                  })}
-                </tbody>
-              </>}
+                  })() : (
+                    <>
+                      <div style={{ fontSize: 28, fontWeight: 700, color: '#f0f4ff', fontFamily: 'JetBrains Mono, monospace', lineHeight: 1.1 }}>{rows.length.toLocaleString()}</div>
+                      <div style={{ fontSize: 10, color: '#4a5568', textTransform: 'uppercase', letterSpacing: '0.6px', marginTop: 2 }}>total</div>
+                    </>
+                  )}
+                </div>
+              </div>
 
-              {/* winback mode */}
-              {mode === 'winback' && <>
-                <thead><tr>
-                  {[['account_title','Account'],['primary_contact_email','Email'],['initiated_at','Cancelled'],['mrr_at_cancel_usd','MRR'],['cancel_category','Category'],['recovery','Recovery notes'],['recovered_subscription_id','Recovered sub']].map(([k,l]) => (
-                    <th key={k} onClick={() => toggleSort(k)} style={thStyle(k)}>{l}{sortKey===k&&(sortDir==='asc'?' ↑':' ↓')}</th>
-                  ))}
-                </tr></thead>
-                <tbody>
-                  {sorted.map((r,i) => (
-                    <tr key={r.cancellation_id||i}
-                      style={{ borderBottom:'1px solid rgba(255,255,255,0.04)' }}
-                      onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.03)'}
-                      onMouseLeave={e => e.currentTarget.style.background='transparent'}
+              {/* Clickable legend */}
+              <div style={{ flex: 1, minWidth: 260 }}>
+                <div style={{ fontSize: 10, color: '#4a5568', textTransform: 'uppercase', letterSpacing: '0.7px', marginBottom: 12 }}>
+                  Click a category to view individual records
+                </div>
+                {chartData.map((d, i) => {
+                  const color = CAT_COLORS[d.name] || '#4a5568'
+                  const pct   = Math.round(d.count / rows.length * 100)
+                  return (
+                    <div
+                      key={d.name}
+                      onClick={() => drillInto(d.name)}
+                      onMouseEnter={() => setHoverIdx(i)}
+                      onMouseLeave={() => setHoverIdx(null)}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 12,
+                        padding: '12px 14px', marginBottom: 6,
+                        background: hoverIdx === i ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.02)',
+                        border: `1px solid ${hoverIdx === i ? color + '55' : 'rgba(255,255,255,0.06)'}`,
+                        borderRadius: 8, cursor: 'pointer', transition: 'all 0.15s',
+                      }}
                     >
-                      <td style={{ padding:'8px 8px' }}>
-                        <div style={{ color:'#f0f4ff', fontWeight:500, fontSize:12 }}>{r.account_title||'—'}</div>
-                        {r.primary_contact_name && <div style={{ color:'#4a5568', fontSize:10 }}>{r.primary_contact_name}</div>}
-                      </td>
-                      <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>{r.primary_contact_email||'—'}</td>
-                      <td style={{ padding:'8px 8px', color:'#00d4ff', fontFamily:'JetBrains Mono, monospace', fontSize:11, whiteSpace:'nowrap' }}>{(r.initiated_at||'').slice(0,10)||'—'}</td>
-                      <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', color:'#f0f4ff' }}>{fmtMrr(r.mrr_at_cancel_usd)}</td>
-                      <td style={{ padding:'8px 8px' }}><span style={{ fontSize:10, color:CAT_COLORS[r.cancel_category]||'#8892a4', fontWeight:600 }}>{r.cancel_category||'—'}</span></td>
-                      <td style={{ padding:'8px 8px', color:'#00e5a0', fontSize:11 }}>{r.recovery||'—'}</td>
-                      <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>{r.recovered_subscription_id||'—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </>}
+                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: color, flexShrink: 0 }} />
+                      <span style={{ flex: 1, fontSize: 13, color: '#f0f4ff', fontWeight: 500 }}>{d.name}</span>
+                      <span style={{ fontSize: 13, fontFamily: 'JetBrains Mono, monospace', color, fontWeight: 700 }}>{d.count}</span>
+                      <span style={{ fontSize: 11, color: '#4a5568', fontFamily: 'JetBrains Mono, monospace', minWidth: 32, textAlign: 'right' }}>{pct}%</span>
+                      <span style={{ fontSize: 11, color: '#8892a4', fontFamily: 'JetBrains Mono, monospace', minWidth: 72, textAlign: 'right' }}>{fmtMrr(d.mrr)}</span>
+                      <span style={{ color: '#4a5568', fontSize: 14 }}>›</span>
+                    </div>
+                  )
+                })}
+                <div style={{ marginTop: 20, padding: '12px 14px', background: 'rgba(0,212,255,0.04)', border: '1px solid rgba(0,212,255,0.1)', borderRadius: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                    <span style={{ color: '#8892a4' }}>Total cancellations</span>
+                    <span style={{ color: '#f0f4ff', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}>{rows.length.toLocaleString()}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginTop: 6 }}>
+                    <span style={{ color: '#8892a4' }}>Total MRR lost</span>
+                    <span style={{ color: '#ff4757', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}>{fmtMrr(totalMrr)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
-            </table>
-          )}
-        </div>
+        {/* ── TABLE VIEW ── */}
+        {view === 'table' && <>
+          {/* Search */}
+          <div style={{ padding: '12px 24px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+            <input
+              autoFocus
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search by account, email, reason, device…"
+              style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', fontSize: 12, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(0,212,255,0.2)', borderRadius: 6, color: '#f0f4ff', outline: 'none', fontFamily: 'Inter, sans-serif' }}
+            />
+          </div>
+
+          {/* Table */}
+          <div style={{ flex: 1, overflowY: 'auto', padding: '0 24px 24px' }}>
+            {sorted.length === 0 ? (
+              <div style={{ textAlign: 'center', color: '#4a5568', fontSize: 13, padding: '48px 0' }}>
+                {search ? 'No records match your search' : 'No records to display'}
+              </div>
+            ) : (
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, marginTop: 8 }}>
+
+                {/* cancel mode */}
+                {mode === 'cancel' && <>
+                  <thead><tr>
+                    {[['initiated_at','Date'],['account_title','Account'],['primary_contact_email','Email'],['device_model','Device'],['cancel_category','Category'],['reason','Reason'],['mrr_at_cancel_usd','MRR'],['staff_name','Staff']].map(([k,l]) => (
+                      <th key={k} onClick={() => toggleSort(k)} style={thStyle(k)}>{l}{sortKey===k&&(sortDir==='asc'?' ↑':' ↓')}</th>
+                    ))}
+                  </tr></thead>
+                  <tbody>
+                    {sorted.map((r,i) => (
+                      <tr key={r.cancellation_id||i}
+                        onClick={() => r.conversation_url && window.open(r.conversation_url,'_blank','noopener')}
+                        style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', cursor: r.conversation_url ? 'pointer' : 'default', transition:'background 0.1s' }}
+                        onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.03)'}
+                        onMouseLeave={e => e.currentTarget.style.background='transparent'}
+                      >
+                        <td style={{ padding:'8px 8px', color:'#00d4ff', fontFamily:'JetBrains Mono, monospace', whiteSpace:'nowrap', fontSize:11 }}>{(r.initiated_at||'').slice(0,10)||'—'}</td>
+                        <td style={{ padding:'8px 8px' }}>
+                          <div style={{ color:'#f0f4ff', fontWeight:500, fontSize:12 }}>{r.account_title||'—'}</div>
+                          {r.primary_contact_name && <div style={{ color:'#4a5568', fontSize:10 }}>{r.primary_contact_name}</div>}
+                        </td>
+                        <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11, maxWidth:160, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r.primary_contact_email||'—'}</td>
+                        <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11 }}>{r.device_model||'—'}</td>
+                        <td style={{ padding:'8px 8px' }}><span style={{ fontSize:10, color:CAT_COLORS[r.cancel_category]||'#8892a4', fontWeight:600 }}>{r.cancel_category||'—'}</span></td>
+                        <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11, maxWidth:160, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r.reason!=='Unknown'?r.reason:'—'}</td>
+                        <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', color:'#f0f4ff' }}>{fmtMrr(r.mrr_at_cancel_usd)}</td>
+                        <td style={{ padding:'8px 8px', color: r.staff_name==='Unattributed'?'#4a5568':'#8892a4', fontSize:11, fontStyle: r.staff_name==='Unattributed'?'italic':undefined }}>{r.staff_name==='Unattributed'?'—':r.staff_name}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </>}
+
+                {/* pending mode */}
+                {mode === 'pending' && <>
+                  <thead><tr>
+                    {[['account_title','Account'],['primary_contact_email','Email'],['device_model','Device'],['plan_months','Plan'],['mrr_at_cancel_usd','MRR'],['initiated_by','Initiated by'],['term_end_at','Term ends']].map(([k,l]) => (
+                      <th key={k} onClick={() => toggleSort(k)} style={thStyle(k)}>{l}{sortKey===k&&(sortDir==='asc'?' ↑':' ↓')}</th>
+                    ))}
+                    <th style={{ padding:'10px 8px', color:'#8892a4', fontWeight:600, fontSize:10, textTransform:'uppercase', letterSpacing:'0.6px', borderBottom:'1px solid rgba(255,255,255,0.06)' }}>Days left</th>
+                  </tr></thead>
+                  <tbody>
+                    {sorted.map((r,i) => {
+                      const d = daysLeft(r.term_end_at)
+                      const ov = r.pending_overdue || (d !== null && d < 0)
+                      return (
+                        <tr key={r.cancellation_id||i}
+                          style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', background: ov?'rgba(255,71,87,0.04)':'transparent' }}
+                          onMouseEnter={e => e.currentTarget.style.background=ov?'rgba(255,71,87,0.07)':'rgba(255,255,255,0.03)'}
+                          onMouseLeave={e => e.currentTarget.style.background=ov?'rgba(255,71,87,0.04)':'transparent'}
+                        >
+                          <td style={{ padding:'8px 8px' }}><div style={{ color:ov?'#ff4757':'#f0f4ff', fontWeight:500, fontSize:12 }}>{r.account_title||'—'}</div></td>
+                          <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>{r.primary_contact_email||'—'}</td>
+                          <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11 }}>{r.device_model||'—'}</td>
+                          <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', fontSize:11, color:'#8892a4' }}>{r.plan_months?`${r.plan_months}mo`:'—'}</td>
+                          <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', color:'#f0f4ff' }}>{fmtMrr(r.mrr_at_cancel_usd)}</td>
+                          <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11 }}>{r.initiated_by||'—'}</td>
+                          <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', fontSize:11, color:ov?'#ff4757':'#8892a4' }}>{r.term_end_at?r.term_end_at.slice(0,10):'—'}</td>
+                          <td style={{ padding:'8px 8px' }}>
+                            {d!==null?<span style={{ fontFamily:'JetBrains Mono, monospace', fontSize:11, fontWeight:600, color:ov?'#ff4757':d<=7?'#ffb700':'#8892a4' }}>{ov?`${Math.abs(d)}d ago`:`${d}d`}</span>:<span style={{ color:'#4a5568' }}>—</span>}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </>}
+
+                {/* winback mode */}
+                {mode === 'winback' && <>
+                  <thead><tr>
+                    {[['account_title','Account'],['primary_contact_email','Email'],['initiated_at','Cancelled'],['mrr_at_cancel_usd','MRR'],['cancel_category','Category'],['recovery','Recovery notes'],['recovered_subscription_id','Recovered sub']].map(([k,l]) => (
+                      <th key={k} onClick={() => toggleSort(k)} style={thStyle(k)}>{l}{sortKey===k&&(sortDir==='asc'?' ↑':' ↓')}</th>
+                    ))}
+                  </tr></thead>
+                  <tbody>
+                    {sorted.map((r,i) => (
+                      <tr key={r.cancellation_id||i}
+                        style={{ borderBottom:'1px solid rgba(255,255,255,0.04)' }}
+                        onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.03)'}
+                        onMouseLeave={e => e.currentTarget.style.background='transparent'}
+                      >
+                        <td style={{ padding:'8px 8px' }}>
+                          <div style={{ color:'#f0f4ff', fontWeight:500, fontSize:12 }}>{r.account_title||'—'}</div>
+                          {r.primary_contact_name && <div style={{ color:'#4a5568', fontSize:10 }}>{r.primary_contact_name}</div>}
+                        </td>
+                        <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>{r.primary_contact_email||'—'}</td>
+                        <td style={{ padding:'8px 8px', color:'#00d4ff', fontFamily:'JetBrains Mono, monospace', fontSize:11, whiteSpace:'nowrap' }}>{(r.initiated_at||'').slice(0,10)||'—'}</td>
+                        <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', color:'#f0f4ff' }}>{fmtMrr(r.mrr_at_cancel_usd)}</td>
+                        <td style={{ padding:'8px 8px' }}><span style={{ fontSize:10, color:CAT_COLORS[r.cancel_category]||'#8892a4', fontWeight:600 }}>{r.cancel_category||'—'}</span></td>
+                        <td style={{ padding:'8px 8px', color:'#00e5a0', fontSize:11 }}>{r.recovery||'—'}</td>
+                        <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>{r.recovered_subscription_id||'—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </>}
+
+                {/* seasonal mode — grouped by account */}
+                {mode === 'seasonal' && (() => {
+                  const groups = []
+                  let lastKey = null
+                  sorted.forEach(r => {
+                    const key = r.account_id || r.primary_contact_email || ''
+                    if (key !== lastKey) {
+                      groups.push({ type: 'header', key, title: r.account_title || key, email: r.primary_contact_email || '' })
+                      lastKey = key
+                    }
+                    groups.push({ type: 'row', r })
+                  })
+                  return (
+                    <>
+                      <thead><tr>
+                        {[['initiated_at','Date'],['device_serial','Serial'],['device_model','Device'],['cancel_category','Category'],['reason','Reason'],['mrr_at_cancel_usd','MRR'],['outcome','Outcome'],['staff_name','Staff']].map(([k,l]) => (
+                          <th key={k} onClick={() => toggleSort(k)} style={thStyle(k)}>{l}{sortKey===k&&(sortDir==='asc'?' ↑':' ↓')}</th>
+                        ))}
+                      </tr></thead>
+                      <tbody>
+                        {groups.map((g, i) => g.type === 'header' ? (
+                          <tr key={`hdr-${g.key}-${i}`}>
+                            <td colSpan={8} style={{ padding:'12px 8px 4px', borderBottom:'1px solid rgba(0,212,255,0.12)', borderTop: i > 0 ? '1px solid rgba(0,212,255,0.08)' : undefined }}>
+                              <span style={{ color:'#f0f4ff', fontWeight:600, fontSize:12 }}>{g.title}</span>
+                              {g.email && <span style={{ color:'#4a5568', fontSize:11, fontFamily:'JetBrains Mono, monospace', marginLeft:10 }}>{g.email}</span>}
+                            </td>
+                          </tr>
+                        ) : (
+                          <tr key={g.r.cancellation_id || i}
+                            onClick={() => g.r.conversation_url && window.open(g.r.conversation_url,'_blank','noopener')}
+                            style={{ borderBottom:'1px solid rgba(255,255,255,0.03)', cursor: g.r.conversation_url ? 'pointer' : 'default', transition:'background 0.1s' }}
+                            onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.03)'}
+                            onMouseLeave={e => e.currentTarget.style.background='transparent'}
+                          >
+                            <td style={{ padding:'7px 8px', color:'#00d4ff', fontFamily:'JetBrains Mono, monospace', whiteSpace:'nowrap', fontSize:11 }}>{(g.r.initiated_at||'').slice(0,10)||'—'}</td>
+                            <td style={{ padding:'7px 8px', color:'#00d4ff', fontFamily:'JetBrains Mono, monospace', fontSize:11, whiteSpace:'nowrap' }}>{g.r.device_serial||'—'}</td>
+                            <td style={{ padding:'7px 8px', color:'#8892a4', fontSize:11 }}>{g.r.device_model||'—'}</td>
+                            <td style={{ padding:'7px 8px' }}><span style={{ fontSize:10, color:CAT_COLORS[g.r.cancel_category]||'#8892a4', fontWeight:600 }}>{g.r.cancel_category||'—'}</span></td>
+                            <td style={{ padding:'7px 8px', color:'#8892a4', fontSize:11, maxWidth:150, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{g.r.reason!=='Unknown'?g.r.reason:'—'}</td>
+                            <td style={{ padding:'7px 8px', fontFamily:'JetBrains Mono, monospace', color:'#f0f4ff' }}>{fmtMrr(g.r.mrr_at_cancel_usd)}</td>
+                            <td style={{ padding:'7px 8px' }}>
+                              <span style={{ fontSize:11, fontWeight:600, color: g.r.outcome==='Cancelled'?'#ff4757': g.r.outcome==='Pending'?'#ffb700': g.r.outcome==='Withdrawn'?'#00e5a0':'#8892a4' }}>{g.r.outcome||'—'}</span>
+                              {(g.r.recovery && g.r.recovery.trim()) && <span style={{ color:'#00e5a0', fontSize:10, marginLeft:6 }}>↩ recovered</span>}
+                            </td>
+                            <td style={{ padding:'7px 8px', color:'#8892a4', fontSize:11, fontStyle: g.r.staff_name==='Unattributed'?'italic':undefined }}>{g.r.staff_name==='Unattributed'?'—':g.r.staff_name||'—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </>
+                  )
+                })()}
+
+              </table>
+            )}
+          </div>
+        </>}
+
       </div>
     </>
   )
@@ -744,6 +953,90 @@ export default function ChurnDashboard() {
       .slice(0, 100),
   [enriched])
 
+  // ── Seasonal customers (repeat cancel/reactivate) ────────────────────────────
+
+  const insightMap = useMemo(
+    () => new Map(insights.map(i => [i.cancellation_id, i])),
+    [insights]
+  )
+
+  const seasonalData = useMemo(() => {
+    if (!cancellations.length) return { customers: [], count: 0 }
+
+    // Group ALL cancellations (not date-filtered) by account_id → email fallback
+    const byAccount = {}
+    cancellations.forEach(c => {
+      const key = c.account_id || c.primary_contact_email
+      if (!key) return
+      if (!byAccount[key]) byAccount[key] = []
+      byAccount[key].push(c)
+    })
+
+    const customers = Object.values(byAccount)
+      .filter(rows => rows.length >= 2)
+      .map(rows => {
+        const sorted = [...rows].sort((a, b) =>
+          (a.initiated_at || '') < (b.initiated_at || '') ? -1 : 1
+        )
+        const latest   = sorted[sorted.length - 1]
+        const recoveries = rows.filter(r => (r.recovery && r.recovery.trim()) || r.recovered_subscription_id)
+
+        // Device serial analysis — is this the same physical device cycling?
+        const serialCounts = {}
+        rows.forEach(r => {
+          const s = r.device_serial
+          if (s) serialCounts[s] = (serialCounts[s] || 0) + 1
+        })
+        const uniqueSerials     = Object.keys(serialCounts)
+        const cyclicSerials     = uniqueSerials.filter(s => serialCounts[s] >= 2)
+        const uniqueSerialCount = uniqueSerials.length
+        const devicePattern     = uniqueSerialCount === 0 ? 'unknown'
+          : uniqueSerialCount === 1                       ? 'same-device'
+          : cyclicSerials.length > 0                      ? 'cyclic'
+          : 'multi-device'
+
+        return {
+          accountId:         latest.account_id,
+          accountTitle:      latest.account_title || rows[0].account_title || '—',
+          email:             latest.primary_contact_email || rows[0].primary_contact_email || '',
+          cycleCount:        rows.length,
+          recoveryCount:     recoveries.length,
+          firstCancel:       sorted[0].initiated_at,
+          latestCancel:      latest.initiated_at,
+          currentStatus:     latest.outcome,
+          currentMrr:        Number(latest.mrr_at_cancel_usd) || 0,
+          uniqueSerials,
+          uniqueSerialCount,
+          cyclicSerials,
+          devicePattern,
+          rows: sorted,
+        }
+      })
+      .sort((a, b) => b.cycleCount - a.cycleCount || b.recoveryCount - a.recoveryCount)
+
+    return { customers, count: customers.length }
+  }, [cancellations])
+
+  // Enrich raw cancellation rows with insight data for drill-down modals
+  const enrichRowsForDrill = useCallback(rows =>
+    rows.map(c => {
+      const ins = insightMap.get(c.cancellation_id)
+      return {
+        ...c,
+        cancel_category:  categoryOf(c),
+        reason:           ins?.reason_category || 'Unknown',
+        staff_name:       normalizeStaffName(
+          [c.initiated_by_name, ins?.staff_member_name]
+            .map(n => isKnownStaff(n) ? n : null)
+            .find(Boolean)
+        ) || (categoryOf(c) === 'Voluntary (via GPX staff)' ? 'Kevin Garma' : 'Unattributed'),
+        conversation_url: ins?.conversation_url || null,
+        save_attempted:   ins?.save_attempted ?? null,
+        saved:            ins?.saved ?? null,
+      }
+    }),
+  [insightMap])
+
   // ── CSV export ────────────────────────────────────────────────────────────────
 
   const exportPendingCsv = useCallback(() => {
@@ -951,6 +1244,19 @@ export default function ChurnDashboard() {
               mode: 'winback',
             })}
           />
+          <KPICard
+            label="Seasonal Customers"
+            value={seasonalData.count}
+            icon="🔁"
+            accent="green"
+            sub={`repeat cancel/reactivate · click`}
+            onClick={() => setChurnDrill({
+              title: 'Seasonal Customers',
+              sub: `${seasonalData.count} accounts with 2+ cancellation cycles · all-time history`,
+              rows: enrichRowsForDrill(seasonalData.customers.flatMap(c => c.rows)),
+              mode: 'seasonal',
+            })}
+          />
         </div>
 
         {/* ═══ WHO INITIATED ═══ */}
@@ -1070,6 +1376,99 @@ export default function ChurnDashboard() {
             </ResponsiveContainer>
           )}
         </div>
+
+        {/* ═══ SEASONAL CUSTOMERS ═══ */}
+        {seasonalData.count > 0 && (
+          <div className="panel" style={{ marginBottom: 20 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4 }}>
+              <div>
+                <div className="panel-title">Seasonal Customers</div>
+                <div className="panel-sub">
+                  Accounts with 2+ cancellation cycles · repeat cancel/reactivate pattern · all-time history ·{' '}
+                  <span style={{ color: '#00e5a0' }}>{seasonalData.customers.filter(c => c.recoveryCount > 0).length} with confirmed recoveries</span>
+                </div>
+              </div>
+            </div>
+            <div className="cohort-table-wrap">
+              <table className="cohort-table">
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Email</th>
+                    <th style={{ textAlign: 'center' }}>Cycles</th>
+                    <th style={{ textAlign: 'center' }}>Recoveries</th>
+                    <th style={{ textAlign: 'center' }}>Device pattern</th>
+                    <th>First cancel</th>
+                    <th>Latest cancel</th>
+                    <th>Current status</th>
+                    <th>MRR (latest)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {seasonalData.customers.map((c, i) => {
+                    const statusColor = c.currentStatus === 'Cancelled' ? '#ff4757'
+                      : c.currentStatus === 'Pending' ? '#ffb700'
+                      : c.currentStatus === 'Withdrawn' ? '#00e5a0'
+                      : '#8892a4'
+                    return (
+                      <tr
+                        key={c.accountId || c.email || i}
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => setChurnDrill({
+                          title: c.accountTitle,
+                          sub: `${c.cycleCount} cancellation events · ${c.recoveryCount} recoveries`,
+                          rows: enrichRowsForDrill(c.rows),
+                          mode: 'cancel',
+                        })}
+                        onMouseEnter={e => e.currentTarget.style.background = 'rgba(0,212,255,0.04)'}
+                        onMouseLeave={e => e.currentTarget.style.background = ''}
+                      >
+                        <td style={{ color: '#f0f4ff', fontWeight: 500 }}>{c.accountTitle}</td>
+                        <td style={{ color: '#4a5568', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}>{c.email || '—'}</td>
+                        <td style={{ textAlign: 'center' }}>
+                          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: c.cycleCount >= 4 ? '#ff4757' : c.cycleCount >= 3 ? '#ffb700' : '#00d4ff' }}>
+                            {c.cycleCount}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: 'center' }}>
+                          <span style={{ fontFamily: 'JetBrains Mono, monospace', color: c.recoveryCount > 0 ? '#00e5a0' : '#4a5568' }}>
+                            {c.recoveryCount > 0 ? `↩ ${c.recoveryCount}` : '—'}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: 'left' }}>
+                          {c.devicePattern === 'same-device' ? (
+                            <div>
+                              <span style={{ fontSize: 10, color: '#00e5a0', fontWeight: 600, background: 'rgba(0,229,160,0.1)', padding: '2px 7px', borderRadius: 4, whiteSpace: 'nowrap' }}>Same device</span>
+                              {c.uniqueSerials[0] && <div style={{ fontSize: 11, color: '#00d4ff', fontFamily: 'JetBrains Mono, monospace', marginTop: 3 }}>{c.uniqueSerials[0]}</div>}
+                            </div>
+                          ) : c.devicePattern === 'cyclic' ? (
+                            <div>
+                              <span style={{ fontSize: 10, color: '#ffb700', fontWeight: 600, background: 'rgba(255,183,0,0.1)', padding: '2px 7px', borderRadius: 4, whiteSpace: 'nowrap' }}>{c.uniqueSerialCount} devices (cyclic)</span>
+                              <div style={{ fontSize: 11, color: '#8892a4', fontFamily: 'JetBrains Mono, monospace', marginTop: 3 }}>{c.uniqueSerials.join(', ')}</div>
+                            </div>
+                          ) : c.devicePattern === 'multi-device' ? (
+                            <div>
+                              <span style={{ fontSize: 10, color: '#8892a4', fontWeight: 600, background: 'rgba(255,255,255,0.05)', padding: '2px 7px', borderRadius: 4, whiteSpace: 'nowrap' }}>{c.uniqueSerialCount} devices</span>
+                              <div style={{ fontSize: 11, color: '#8892a4', fontFamily: 'JetBrains Mono, monospace', marginTop: 3 }}>{c.uniqueSerials.join(', ')}</div>
+                            </div>
+                          ) : (
+                            <span style={{ color: '#4a5568', fontSize: 10 }}>—</span>
+                          )}
+                        </td>
+                        <td style={{ color: '#8892a4', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}>{(c.firstCancel || '').slice(0, 10)}</td>
+                        <td style={{ color: '#8892a4', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}>{(c.latestCancel || '').slice(0, 10)}</td>
+                        <td>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: statusColor }}>{c.currentStatus || '—'}</span>
+                        </td>
+                        <td style={{ fontFamily: 'JetBrains Mono, monospace', color: '#f0f4ff' }}>{c.currentMrr ? fmtMrr(c.currentMrr) : '—'}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {/* ═══ CHURN BY SEGMENT ═══ */}
         <div style={{ fontSize: 10, color: '#4a5568', textTransform: 'uppercase', letterSpacing: '0.8px', marginBottom: 10 }}>
