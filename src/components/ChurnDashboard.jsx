@@ -20,6 +20,17 @@ const CAT_COLORS = {
 
 const POLL_MS = 5 * 60 * 1000
 
+// Returns { start, end } ISO strings for the current calendar month
+function currentMonthRange() {
+  const now = new Date()
+  const first = new Date(now.getFullYear(), now.getMonth(), 1)
+  const last  = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+  function fmt(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+  }
+  return { start: fmt(first), end: fmt(last) }
+}
+
 // cancel_mode → cancel_category (applied client-side when category is missing)
 const MODE_TO_CATEGORY = {
   'customer cancellation':        'Voluntary (customer)',
@@ -210,9 +221,10 @@ export default function ChurnDashboard() {
       setLastRefresh(new Date())
       if (isInitial) {
         setLoading(false)
-        // Default date range: all time
-        const dates = cRows.map(c => (c.initiated_at || '').slice(0, 10)).filter(Boolean).sort()
-        if (dates.length) { setStart(dates[0]); setEnd(dates[dates.length - 1]) }
+        // Default date range: current calendar month
+        const { start: wStart, end: wEnd } = currentMonthRange()
+        setStart(wStart)
+        setEnd(wEnd)
       } else {
         setRefreshing(false)
       }

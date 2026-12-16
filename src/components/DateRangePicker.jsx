@@ -1,15 +1,26 @@
 import { useState, useRef, useEffect } from 'react'
 
-const PRESETS = [
-  { label: 'All Time',    days: null },
-  { label: 'Last 7d',     days: 7 },
-  { label: 'Last 30d',    days: 30 },
-  { label: 'Last 60d',    days: 60 },
-]
-
 function toISO(d) {
   return d.toISOString().slice(0, 10)
 }
+
+// Returns { start, end } for a calendar month. offset=0 = current month, -1 = last month.
+function monthRange(offset = 0) {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = now.getMonth() + offset  // may underflow; Date handles it
+  const first = new Date(y, m, 1)
+  const last  = new Date(y, m + 1, 0)  // day 0 of next month = last day of this month
+  return { start: toISO(first), end: toISO(last) }
+}
+
+const PRESETS = [
+  { label: 'All Time',    days: null },
+  { label: 'This Month',  month: 0 },
+  { label: 'Last Month',  month: -1 },
+  { label: 'Last 30d',    days: 30 },
+  { label: 'Last 60d',    days: 60 },
+]
 
 function parseDate(str) {
   // Parse YYYY-MM-DD without timezone shift
@@ -42,15 +53,20 @@ export default function DateRangePicker({ minDate, maxDate, start, end, onChange
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setLocalEnd(end     || maxDate || '') }, [end,   maxDate])
 
-  function applyPreset(days) {
-    if (days === null) {
+  function applyPreset(preset) {
+    if (preset.month !== undefined) {
+      const { start: s, end: e } = monthRange(preset.month)
+      setLocalStart(s)
+      setLocalEnd(e)
+      onChange(s, e)
+    } else if (preset.days === null) {
       setLocalStart(minDate || '')
       setLocalEnd(maxDate   || '')
       onChange(minDate || null, maxDate || null)
     } else {
       const endD  = maxDate ? parseDate(maxDate) : new Date()
       const startD = new Date(endD)
-      startD.setDate(startD.getDate() - days + 1)
+      startD.setDate(startD.getDate() - preset.days + 1)
       const s = toISO(startD)
       const e = toISO(endD)
       setLocalStart(s)
@@ -126,7 +142,7 @@ export default function DateRangePicker({ minDate, maxDate, start, end, onChange
               {PRESETS.map(p => (
                 <button
                   key={p.label}
-                  onClick={() => applyPreset(p.days)}
+                  onClick={() => applyPreset(p)}
                   style={{
                     background: 'rgba(0,212,255,0.07)',
                     border: '1px solid rgba(0,212,255,0.18)',

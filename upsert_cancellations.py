@@ -95,11 +95,16 @@ def parse_bool(val) -> bool | None:
     return None
 
 
-def parse_numeric(val):
+INTEGER_COLS = ['plan_months', 'sub_age_months']
+
+def parse_numeric(val, as_int=False):
     if pd.isna(val):
         return None
     try:
-        return float(str(val).replace('$', '').replace(',', '').strip())
+        f = float(str(val).replace('$', '').replace(',', '').strip())
+        if as_int:
+            return int(f)
+        return f
     except (ValueError, TypeError):
         return None
 
@@ -116,11 +121,18 @@ def derive_cancel_category(row: dict) -> str | None:
 
 def load_supabase_client():
     config_path = Path(__file__).parent / 'supabase_config.json'
+    srv_path    = Path(__file__).parent / 'server_config.json'
     if not config_path.exists():
         sys.exit('supabase_config.json not found — expected next to this script')
     cfg = json.loads(config_path.read_text())
+    # Use service role key (bypasses RLS) if available
+    service_key = None
+    if srv_path.exists():
+        srv = json.loads(srv_path.read_text())
+        service_key = srv.get('SUPABASE_SERVICE_KEY')
+    key = service_key or cfg['key']
     from supabase import create_client
-    return create_client(cfg['url'], cfg['key'])
+    return create_client(cfg['url'], key)
 
 
 def upsert_batch(client, rows: list[dict], dry_run: bool) -> int:
@@ -174,7 +186,7 @@ def main():
             elif col in BOOL_COLS:
                 rec[col] = parse_bool(val) if val else None
             elif col in NUMERIC_COLS:
-                rec[col] = parse_numeric(val) if val else None
+                rec[col] = parse_numeric(val, as_int=(col in INTEGER_COLS)) if val else None
             elif col == 'recovery':
                 rec[col] = str(val).strip() if (val and str(val).strip()) else ''
             else:
