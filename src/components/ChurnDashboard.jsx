@@ -172,12 +172,248 @@ function SegmentChart({ title, data, nameKey, color = '#00d4ff' }) {
   )
 }
 
+// ── Churn drill-down modal ────────────────────────────────────────────────────
+
+function ChurnDrillModal({ title, sub, rows, mode, onClose }) {
+  const [search, setSearch] = useState('')
+  const [sortKey, setSortKey] = useState(
+    mode === 'pending' ? 'term_end_at' : 'initiated_at'
+  )
+  const [sortDir, setSortDir] = useState(
+    mode === 'pending' ? 'asc' : 'desc'
+  )
+
+  useEffect(() => {
+    const h = e => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+
+  useEffect(() => {
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [])
+
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase()
+    if (!q) return rows
+    return rows.filter(r =>
+      (r.account_title || '').toLowerCase().includes(q) ||
+      (r.primary_contact_email || '').toLowerCase().includes(q) ||
+      (r.primary_contact_name || '').toLowerCase().includes(q) ||
+      (r.reason || '').toLowerCase().includes(q) ||
+      (r.cancel_category || '').toLowerCase().includes(q) ||
+      (r.device_model || '').toLowerCase().includes(q)
+    )
+  }, [rows, search])
+
+  const sorted = useMemo(() => {
+    return [...filtered].sort((a, b) => {
+      const av = a[sortKey] ?? '', bv = b[sortKey] ?? ''
+      if (av < bv) return sortDir === 'asc' ? -1 : 1
+      if (av > bv) return sortDir === 'asc' ? 1 : -1
+      return 0
+    })
+  }, [filtered, sortKey, sortDir])
+
+  const toggleSort = key => {
+    if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
+    else { setSortKey(key); setSortDir('asc') }
+  }
+
+  const thStyle = key => ({
+    padding: '10px 8px', textAlign: 'left',
+    color: sortKey === key ? '#00d4ff' : '#8892a4',
+    fontWeight: 600, fontSize: 10, textTransform: 'uppercase',
+    letterSpacing: '0.6px', whiteSpace: 'nowrap', cursor: 'pointer',
+    borderBottom: '1px solid rgba(255,255,255,0.06)', userSelect: 'none',
+  })
+
+  const totalMrr = rows.reduce((s, r) => s + (Number(r.mrr_at_cancel_usd) || 0), 0)
+
+  const exportCsv = () => {
+    const cols = mode === 'pending'
+      ? ['account_title','primary_contact_email','device_model','plan_months','mrr_at_cancel_usd','initiated_by','term_end_at']
+      : mode === 'winback'
+        ? ['account_title','primary_contact_email','initiated_at','mrr_at_cancel_usd','cancel_category','recovery','recovered_subscription_id']
+        : ['initiated_at','account_title','primary_contact_email','device_model','cancel_category','reason','mrr_at_cancel_usd','staff_name']
+    const header = cols.join(',')
+    const lines = sorted.map(r => cols.map(c => JSON.stringify(r[c] ?? '')).join(','))
+    const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv' })
+    const a = Object.assign(document.createElement('a'), {
+      href: URL.createObjectURL(blob),
+      download: `churn-${mode}-${new Date().toISOString().slice(0, 10)}.csv`,
+    })
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  return (
+    <>
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(6,6,15,0.75)', backdropFilter: 'blur(4px)', zIndex: 100 }} />
+      <div style={{
+        position: 'fixed', top: 0, right: 0, bottom: 0,
+        width: 'min(960px, 96vw)',
+        background: 'linear-gradient(180deg, #0d0d1f 0%, #080814 100%)',
+        border: '1px solid rgba(0,212,255,0.15)',
+        borderRight: 'none',
+        boxShadow: '-24px 0 80px rgba(0,0,0,0.6)',
+        zIndex: 101,
+        display: 'flex', flexDirection: 'column',
+        animation: 'slideIn 0.25s cubic-bezier(0.16,1,0.3,1)',
+      }}>
+        {/* Header */}
+        <div style={{ padding: '20px 24px 16px', borderBottom: '1px solid rgba(0,212,255,0.1)', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
+          <div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: '#f0f4ff', marginBottom: 4 }}>{title}</div>
+            {sub && <div style={{ fontSize: 12, color: '#8892a4', marginBottom: 6 }}>{sub}</div>}
+            <div style={{ display: 'flex', gap: 16 }}>
+              <span style={{ fontSize: 11, color: '#00d4ff', fontFamily: 'JetBrains Mono, monospace' }}>
+                {sorted.length}{search ? ` of ${rows.length}` : ''} records
+              </span>
+              {mode !== 'pending' && totalMrr > 0 && (
+                <span style={{ fontSize: 11, color: '#ff4757', fontFamily: 'JetBrains Mono, monospace' }}>
+                  {fmtMrr(totalMrr)} MRR
+                </span>
+              )}
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+            <button onClick={exportCsv} style={{ padding: '6px 12px', fontSize: 11, background: 'rgba(0,229,160,0.1)', color: '#00e5a0', border: '1px solid rgba(0,229,160,0.3)', borderRadius: 6, cursor: 'pointer', fontFamily: 'Inter, sans-serif' }}>
+              Export CSV
+            </button>
+            <button onClick={onClose} style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, cursor: 'pointer', color: '#8892a4', fontSize: 18 }}>×</button>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div style={{ padding: '12px 24px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+          <input
+            autoFocus
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search by account, email, reason, device…"
+            style={{ width: '100%', boxSizing: 'border-box', padding: '8px 12px', fontSize: 12, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(0,212,255,0.2)', borderRadius: 6, color: '#f0f4ff', outline: 'none', fontFamily: 'Inter, sans-serif' }}
+          />
+        </div>
+
+        {/* Table */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '0 24px 24px' }}>
+          {sorted.length === 0 ? (
+            <div style={{ textAlign: 'center', color: '#4a5568', fontSize: 13, padding: '48px 0' }}>
+              {search ? 'No records match your search' : 'No records to display'}
+            </div>
+          ) : (
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, marginTop: 8 }}>
+
+              {/* cancel / category mode */}
+              {mode === 'cancel' && <>
+                <thead><tr>
+                  {[['initiated_at','Date'],['account_title','Account'],['primary_contact_email','Email'],['device_model','Device'],['cancel_category','Category'],['reason','Reason'],['mrr_at_cancel_usd','MRR'],['staff_name','Staff']].map(([k,l]) => (
+                    <th key={k} onClick={() => toggleSort(k)} style={thStyle(k)}>{l}{sortKey===k&&(sortDir==='asc'?' ↑':' ↓')}</th>
+                  ))}
+                </tr></thead>
+                <tbody>
+                  {sorted.map((r,i) => (
+                    <tr key={r.cancellation_id||i}
+                      onClick={() => r.conversation_url && window.open(r.conversation_url,'_blank','noopener')}
+                      style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', cursor: r.conversation_url ? 'pointer' : 'default', transition:'background 0.1s' }}
+                      onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.03)'}
+                      onMouseLeave={e => e.currentTarget.style.background='transparent'}
+                    >
+                      <td style={{ padding:'8px 8px', color:'#00d4ff', fontFamily:'JetBrains Mono, monospace', whiteSpace:'nowrap', fontSize:11 }}>{(r.initiated_at||'').slice(0,10)||'—'}</td>
+                      <td style={{ padding:'8px 8px' }}>
+                        <div style={{ color:'#f0f4ff', fontWeight:500, fontSize:12 }}>{r.account_title||'—'}</div>
+                        {r.primary_contact_name && <div style={{ color:'#4a5568', fontSize:10 }}>{r.primary_contact_name}</div>}
+                      </td>
+                      <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11, maxWidth:160, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r.primary_contact_email||'—'}</td>
+                      <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11 }}>{r.device_model||'—'}</td>
+                      <td style={{ padding:'8px 8px' }}><span style={{ fontSize:10, color:CAT_COLORS[r.cancel_category]||'#8892a4', fontWeight:600 }}>{r.cancel_category||'—'}</span></td>
+                      <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11, maxWidth:160, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{r.reason!=='Unknown'?r.reason:'—'}</td>
+                      <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', color:'#f0f4ff' }}>{fmtMrr(r.mrr_at_cancel_usd)}</td>
+                      <td style={{ padding:'8px 8px', color: r.staff_name==='Unattributed'?'#4a5568':'#8892a4', fontSize:11, fontStyle: r.staff_name==='Unattributed'?'italic':undefined }}>{r.staff_name==='Unattributed'?'—':r.staff_name}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </>}
+
+              {/* pending mode */}
+              {mode === 'pending' && <>
+                <thead><tr>
+                  {[['account_title','Account'],['primary_contact_email','Email'],['device_model','Device'],['plan_months','Plan'],['mrr_at_cancel_usd','MRR'],['initiated_by','Initiated by'],['term_end_at','Term ends']].map(([k,l]) => (
+                    <th key={k} onClick={() => toggleSort(k)} style={thStyle(k)}>{l}{sortKey===k&&(sortDir==='asc'?' ↑':' ↓')}</th>
+                  ))}
+                  <th style={{ padding:'10px 8px', color:'#8892a4', fontWeight:600, fontSize:10, textTransform:'uppercase', letterSpacing:'0.6px', borderBottom:'1px solid rgba(255,255,255,0.06)' }}>Days left</th>
+                </tr></thead>
+                <tbody>
+                  {sorted.map((r,i) => {
+                    const d = daysLeft(r.term_end_at)
+                    const ov = r.pending_overdue || (d !== null && d < 0)
+                    return (
+                      <tr key={r.cancellation_id||i}
+                        style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', background: ov?'rgba(255,71,87,0.04)':'transparent' }}
+                        onMouseEnter={e => e.currentTarget.style.background=ov?'rgba(255,71,87,0.07)':'rgba(255,255,255,0.03)'}
+                        onMouseLeave={e => e.currentTarget.style.background=ov?'rgba(255,71,87,0.04)':'transparent'}
+                      >
+                        <td style={{ padding:'8px 8px' }}><div style={{ color:ov?'#ff4757':'#f0f4ff', fontWeight:500, fontSize:12 }}>{r.account_title||'—'}</div></td>
+                        <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>{r.primary_contact_email||'—'}</td>
+                        <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11 }}>{r.device_model||'—'}</td>
+                        <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', fontSize:11, color:'#8892a4' }}>{r.plan_months?`${r.plan_months}mo`:'—'}</td>
+                        <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', color:'#f0f4ff' }}>{fmtMrr(r.mrr_at_cancel_usd)}</td>
+                        <td style={{ padding:'8px 8px', color:'#8892a4', fontSize:11 }}>{r.initiated_by||'—'}</td>
+                        <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', fontSize:11, color:ov?'#ff4757':'#8892a4' }}>{r.term_end_at?r.term_end_at.slice(0,10):'—'}</td>
+                        <td style={{ padding:'8px 8px' }}>
+                          {d!==null?<span style={{ fontFamily:'JetBrains Mono, monospace', fontSize:11, fontWeight:600, color:ov?'#ff4757':d<=7?'#ffb700':'#8892a4' }}>{ov?`${Math.abs(d)}d ago`:`${d}d`}</span>:<span style={{ color:'#4a5568' }}>—</span>}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </>}
+
+              {/* winback mode */}
+              {mode === 'winback' && <>
+                <thead><tr>
+                  {[['account_title','Account'],['primary_contact_email','Email'],['initiated_at','Cancelled'],['mrr_at_cancel_usd','MRR'],['cancel_category','Category'],['recovery','Recovery notes'],['recovered_subscription_id','Recovered sub']].map(([k,l]) => (
+                    <th key={k} onClick={() => toggleSort(k)} style={thStyle(k)}>{l}{sortKey===k&&(sortDir==='asc'?' ↑':' ↓')}</th>
+                  ))}
+                </tr></thead>
+                <tbody>
+                  {sorted.map((r,i) => (
+                    <tr key={r.cancellation_id||i}
+                      style={{ borderBottom:'1px solid rgba(255,255,255,0.04)' }}
+                      onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.03)'}
+                      onMouseLeave={e => e.currentTarget.style.background='transparent'}
+                    >
+                      <td style={{ padding:'8px 8px' }}>
+                        <div style={{ color:'#f0f4ff', fontWeight:500, fontSize:12 }}>{r.account_title||'—'}</div>
+                        {r.primary_contact_name && <div style={{ color:'#4a5568', fontSize:10 }}>{r.primary_contact_name}</div>}
+                      </td>
+                      <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>{r.primary_contact_email||'—'}</td>
+                      <td style={{ padding:'8px 8px', color:'#00d4ff', fontFamily:'JetBrains Mono, monospace', fontSize:11, whiteSpace:'nowrap' }}>{(r.initiated_at||'').slice(0,10)||'—'}</td>
+                      <td style={{ padding:'8px 8px', fontFamily:'JetBrains Mono, monospace', color:'#f0f4ff' }}>{fmtMrr(r.mrr_at_cancel_usd)}</td>
+                      <td style={{ padding:'8px 8px' }}><span style={{ fontSize:10, color:CAT_COLORS[r.cancel_category]||'#8892a4', fontWeight:600 }}>{r.cancel_category||'—'}</span></td>
+                      <td style={{ padding:'8px 8px', color:'#00e5a0', fontSize:11 }}>{r.recovery||'—'}</td>
+                      <td style={{ padding:'8px 8px', color:'#8892a4', fontFamily:'JetBrains Mono, monospace', fontSize:11 }}>{r.recovered_subscription_id||'—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </>}
+
+            </table>
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
+
 // ── Initiator card ────────────────────────────────────────────────────────────
 
-function InitiatorCard({ label, count, total, mrr, winbackPct, color, dim }) {
+function InitiatorCard({ label, count, total, mrr, winbackPct, color, dim, onClick }) {
   const pct = total ? Math.round((count / total) * 100) : 0
   return (
-    <div className="kpi-card" style={{ '--accent-color': color, '--accent-dim': dim }}>
+    <div className="kpi-card" style={{ '--accent-color': color, '--accent-dim': dim, cursor: onClick ? 'pointer' : 'default' }} onClick={onClick}>
       <div className="kpi-card-label">{label}</div>
       <div className="kpi-card-value" style={{ color, textShadow: `0 0 20px ${color}60` }}>
         {count.toLocaleString()}
@@ -205,6 +441,7 @@ export default function ChurnDashboard() {
   const [rangeEnd, setEnd]                = useState(null)
   const [tab, setTab]                     = useState('analytics')
   const [pendingSearch, setPendingSearch] = useState('')
+  const [churnDrill, setChurnDrill]       = useState(null)
 
   // ── Data loading ────────────────────────────────────────────────────────────
 
@@ -343,6 +580,7 @@ export default function ChurnDashboard() {
         total,
         mrr,
         winbackPct: fmtPct(winback, rows.length),
+        rows,
       }
     })
   }, [enriched])
@@ -655,7 +893,13 @@ export default function ChurnDashboard() {
             value={kpis.cancelledCount}
             icon="✕"
             accent="red"
-            sub={`outcome = Cancelled`}
+            sub="Click to view all cancelled"
+            onClick={() => setChurnDrill({
+              title: 'Cancellations',
+              sub: `All cancelled subscriptions · ${rangeStart || 'all time'} → ${rangeEnd || 'now'}`,
+              rows: enriched.filter(c => c.outcome === 'Cancelled'),
+              mode: 'cancel',
+            })}
           />
           <KPICard
             label="Churn rate — needs active-sub data"
@@ -670,14 +914,28 @@ export default function ChurnDashboard() {
             icon="💸"
             accent="red"
             suffix=""
-            sub={`$${kpis.mrrLost.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`}
+            sub={`$${kpis.mrrLost.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} · click to view`}
+            onClick={() => setChurnDrill({
+              title: 'MRR Lost',
+              sub: 'Cancelled subscriptions sorted by MRR at cancel',
+              rows: [...enriched.filter(c => c.outcome === 'Cancelled')].sort((a, b) =>
+                (Number(b.mrr_at_cancel_usd) || 0) - (Number(a.mrr_at_cancel_usd) || 0)
+              ),
+              mode: 'cancel',
+            })}
           />
           <KPICard
             label="Pending"
             value={kpis.pendingCount}
             icon="⏳"
             accent="amber"
-            sub={kpis.pendingOverdue ? `${kpis.pendingOverdue} overdue` : 'None overdue'}
+            sub={kpis.pendingOverdue ? `${kpis.pendingOverdue} overdue · click to view` : 'Click to view'}
+            onClick={() => setChurnDrill({
+              title: 'Pending Cancellations',
+              sub: 'Subscriptions pending cancellation · sorted by term end date',
+              rows: enriched.filter(c => c.outcome === 'Pending'),
+              mode: 'pending',
+            })}
           />
           <KPICard
             label="Win-back Rate"
@@ -685,7 +943,13 @@ export default function ChurnDashboard() {
             icon="↩"
             accent="purple"
             suffix="%"
-            sub={`${kpis.winbackCount} of ${kpis.cancelledCount} recovered`}
+            sub={`${kpis.winbackCount} of ${kpis.cancelledCount} recovered · click`}
+            onClick={() => setChurnDrill({
+              title: 'Win-backs',
+              sub: `${kpis.winbackCount} recovered subscriptions`,
+              rows: enriched.filter(c => c.outcome === 'Cancelled' && c.recovery && c.recovery.trim()),
+              mode: 'winback',
+            })}
           />
         </div>
 
@@ -695,7 +959,16 @@ export default function ChurnDashboard() {
         </div>
         <div className="kpi-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: 20 }}>
           {initiatorData.map(d => (
-            <InitiatorCard key={d.key} {...d} />
+            <InitiatorCard
+              key={d.key}
+              {...d}
+              onClick={d.rows.length > 0 ? () => setChurnDrill({
+                title: d.label,
+                sub: `${d.count} cancelled · $${d.mrr.toLocaleString('en-US', { maximumFractionDigits: 0 })} MRR`,
+                rows: d.rows,
+                mode: 'cancel',
+              }) : undefined}
+            />
           ))}
         </div>
 
@@ -985,6 +1258,15 @@ export default function ChurnDashboard() {
       </>}
       {/* /Analytics tab */}
 
+      {churnDrill && (
+        <ChurnDrillModal
+          title={churnDrill.title}
+          sub={churnDrill.sub}
+          rows={churnDrill.rows}
+          mode={churnDrill.mode}
+          onClose={() => setChurnDrill(null)}
+        />
+      )}
     </div>
   )
 }
