@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-17T08:01:40",
+  "generated_at": "2026-12-17T08:01:50",
   "summary": {
     "total_outreached": 6491,
-    "activated": 4138,
-    "pending": 2301,
+    "activated": 4140,
+    "pending": 2299,
     "returned": 52,
-    "activation_rate": 63.7,
+    "activation_rate": 63.8,
     "followup_sent": 4679,
     "followup_customers_reached": 2570,
     "followup_activated": 843,
     "followup_conversion_rate": 32.8,
     "in_transit_sent": 5889,
-    "in_transit_activated": 3982,
+    "in_transit_activated": 3984,
     "in_transit_exclusive_sent": 3206,
-    "in_transit_exclusive_activated": 2886,
+    "in_transit_exclusive_activated": 2888,
     "reengagement_sent": 906,
     "reengagement_activated": 39
   },
@@ -114797,9 +114797,9 @@
       "days_since": 98,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-09-15",
+      "activated_after_touch": "T0"
     },
     {
       "email": "uis@nc.rr.com",
@@ -116832,9 +116832,9 @@
       "days_since": 92,
       "fu_sent": false,
       "fu_date": "",
-      "status": "Pending",
-      "activation_date": "",
-      "activated_after_touch": null
+      "status": "Activated",
+      "activation_date": "2026-09-19",
+      "activated_after_touch": "T0"
     },
     {
       "email": "polen2002224@yahoo.com",
